@@ -1,5 +1,6 @@
 # 📊 DS Portfolio — Data Science, ML Engineering, RAG Eval & Medallion Lakehouse
 
+[![Live Demo — GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9?style=flat-square&logo=githubpages&logoColor=white)](https://gamaa185.github.io/ds-portfolio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![CI](https://github.com/GamaA185/ds-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/GamaA185/ds-portfolio/actions/workflows/ci.yml)
@@ -9,7 +10,9 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-Apps-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Monorepositório ponta a ponta de **Data Science, ML Engineering, Avaliação de RAG e Engenharia de Dados Analítica** (**Combo A**). Todos os projetos operam sobre **dados públicos reais ou simulações Monte Carlo determinísticas**, com **prevenção auditada de *data leakage***, contratos declarativos de qualidade, suíte automatizada de testes (`pytest` + `Streamlit AppTest` + `FastAPI TestClient`) e integração contínua via GitHub Actions.
+> 🌐 **Portfólio Interativo Ao Vivo (GitHub Pages):** [**https://gamaa185.github.io/ds-portfolio/**](https://gamaa185.github.io/ds-portfolio/) — explore os 5 projetos no navegador com simulador econômico de churn sobre os 1.409 clientes held-out, walk-forward IPCA + bandas conformais, calculadora A/B + SRM + CUPED, benchmark Hybrid RAG sobre papers do arXiv e Lakehouse NYC Taxi (2,96M linhas).
+
+Monorepositório ponta a ponta de **Data Science, ML Engineering, Avaliação de RAG e Engenharia de Dados Analítica** (**Combo A**) mantido por **Andrew Gama (`GamaA185`)**. Todos os projetos operam sobre **dados públicos reais ou simulações Monte Carlo determinísticas**, com **prevenção auditada de *data leakage***, contratos declarativos de qualidade, suíte automatizada de testes (`pytest` + `Streamlit AppTest` + `FastAPI TestClient`) e integração contínua via GitHub Actions.
 
 ---
 

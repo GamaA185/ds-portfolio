@@ -1,10 +1,13 @@
-# Olá, eu sou GamaA185 👋 — Data Science & ML Engineering
+# Olá, eu sou Andrew Gama (`GamaA185`) 👋 — Data Science & ML Engineering
 
 Cientista de Dados e Engenheiro de ML focado em **decisões orientadas a impacto econômico, inferência estatística rigorosa, sistemas de IA avaliáveis e engenharia de dados analítica**.
 
 Construo sistemas ponta a ponta — da modelagem em **SQL / DuckDB / Polars** à inferência calibrada (**LightGBM, Scikit-Learn, Conformal Prediction, Experimentação A/B, Hybrid RAG**) até produtos interativos em **Streamlit & FastAPI**, empacotados com **`uv`, Pytest, Ruff, Docker e GitHub Actions**.
 
+[![Portfólio Interativo](https://img.shields.io/badge/Portfólio%20Interativo-GitHub%20Pages-0ea5e9?style=flat-square&logo=githubpages&logoColor=white)](https://gamaa185.github.io/ds-portfolio/)
 [![GitHub](https://img.shields.io/badge/GitHub-GamaA185-181717?style=flat-square&logo=github)](https://github.com/GamaA185)
+
+> 🌐 **Demo Interativa Ao Vivo:** [**https://gamaa185.github.io/ds-portfolio/**](https://gamaa185.github.io/ds-portfolio/) — simulador de churn orientado a lucro, nowcast IPCA, calculadora A/B + CUPED, benchmark Hybrid RAG e Medallion Lakehouse rodando direto no navegador.
 
 ---
 
@@ -44,4 +47,5 @@ Todos os projetos abaixo rodam sobre **dados públicos reais ou simulações Mon
 
 ## 📫 Contato
 
-- **Portfólio & Repositórios:** [github.com/GamaA185](https://github.com/GamaA185) · [GamaA185/ds-portfolio](https://github.com/GamaA185/ds-portfolio)
+- **Portfólio Interativo Ao Vivo:** [gamaa185.github.io/ds-portfolio](https://gamaa185.github.io/ds-portfolio/)
+- **Repositórios:** [github.com/GamaA185](https://github.com/GamaA185) · [GamaA185/ds-portfolio](https://github.com/GamaA185/ds-portfolio)
