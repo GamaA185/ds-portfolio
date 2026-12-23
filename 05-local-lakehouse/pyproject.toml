@@ -1,0 +1,47 @@
+[project]
+name = "local-lakehouse"
+version = "0.1.0"
+description = "Lakehouse open-source local (Medallion Bronze/Silver/Gold + DuckDB + Polars + Data Quality Contracts + Lineage + Streamlit) sobre dados reais da NYC TLC."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1",
+    "httpx>=0.27",
+    "numpy>=1.26,<2.3",
+    "pandas>=2.2",
+    "plotly>=5.24",
+    "polars>=1.10",
+    "pyarrow>=17.0",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+    "streamlit>=1.40",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+lakehouse-ingest = "local_lakehouse.ingest:main"
+lakehouse-run = "local_lakehouse.dag:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/local_lakehouse"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

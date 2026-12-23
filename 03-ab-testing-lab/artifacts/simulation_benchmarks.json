@@ -1,0 +1,42 @@
+{
+  "aa_type1": {
+    "alpha": 0.05,
+    "n_per_arm": 5000,
+    "n_sims": 20000,
+    "type1_error": 0.04775
+  },
+  "power": {
+    "baseline": 0.1,
+    "rel_lift": 0.1,
+    "n_per_arm": 14751,
+    "target_power": 0.8,
+    "n_sims": 20000,
+    "empirical_power": 0.80345
+  },
+  "peeking": {
+    "alpha": 0.05,
+    "n_looks": 5,
+    "n_per_look": 1000,
+    "n_sims": 20000,
+    "naive_type1": 0.13745,
+    "obf_type1": 0.049,
+    "obf_boundaries": [
+      4.560001504276708,
+      3.2244079858949175,
+      2.6327180959992553,
+      2.280000752138354,
+      2.0392946682128033
+    ],
+    "single_look_type1": 0.0499
+  },
+  "cuped": {
+    "rho": 0.7,
+    "n_per_arm": 2000,
+    "n_sims": 2000,
+    "theoretical_reduction": 0.48999999999999994,
+    "empirical_reduction": 0.4897634691529254,
+    "ess_multiplier": 1.9607843137254901,
+    "std_effect_estimate_before": 0.0315557847472747,
+    "std_effect_estimate_after": 0.02240493726002033
+  }
+}

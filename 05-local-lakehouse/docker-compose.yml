@@ -1,0 +1,11 @@
+services:
+  lakehouse-app:
+    build: .
+    container_name: local-lakehouse-console
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true

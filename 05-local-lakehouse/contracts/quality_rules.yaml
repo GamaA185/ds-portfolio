@@ -1,0 +1,80 @@
+version: 1
+contract_name: nyc_tlc_lakehouse_quality_contract
+description: >
+  Declarative Data Quality Contract enforced after Silver & Gold materialization
+  in the local DuckDB Lakehouse.
+
+completeness:
+  - name: valid_trips_critical_columns_not_null
+    table: int_valid_trips
+    columns:
+      - trip_row_id
+      - pickup_datetime
+      - dropoff_datetime
+      - pickup_date
+      - pickup_hour
+      - pickup_location_id
+      - dropoff_location_id
+      - pickup_borough
+      - dropoff_borough
+      - fare_amount
+      - total_amount
+      - trip_distance
+      - trip_duration_min
+  - name: daily_kpis_critical_columns_not_null
+    table: mart_daily_kpis
+    columns:
+      - pickup_date
+      - trip_count
+      - total_revenue
+      - avg_fare
+      - avg_tip_pct
+      - avg_duration_min
+      - revenue_zscore
+      - is_anomaly
+
+uniqueness:
+  - name: taxi_zones_unique_location_id
+    table: stg_taxi_zones
+    column: location_id
+  - name: daily_kpis_unique_pickup_date
+    table: mart_daily_kpis
+    column: pickup_date
+
+domain_validity:
+  - name: valid_trips_positive_fare
+    table: int_valid_trips
+    condition: "fare_amount > 0"
+  - name: valid_trips_duration_between_0_5_and_360
+    table: int_valid_trips
+    condition: "trip_duration_min BETWEEN 0.5 AND 360.0"
+  - name: valid_trips_positive_distance
+    table: int_valid_trips
+    condition: "trip_distance > 0"
+  - name: valid_trips_positive_total
+    table: int_valid_trips
+    condition: "total_amount > 0"
+
+referential_integrity:
+  - name: valid_trips_pickup_zone_fk
+    table: int_valid_trips
+    column: pickup_location_id
+    ref_table: stg_taxi_zones
+    ref_column: location_id
+  - name: valid_trips_dropoff_zone_fk
+    table: int_valid_trips
+    column: dropoff_location_id
+    ref_table: stg_taxi_zones
+    ref_column: location_id
+
+row_conservation:
+  name: bronze_equals_valid_plus_quarantine
+  bronze_table: stg_yellow_trips
+  valid_table: int_valid_trips
+  quarantine_table: int_quarantine_trips
+
+quarantine_guardrail:
+  name: quarantine_rate_within_bounds
+  bronze_table: stg_yellow_trips
+  quarantine_table: int_quarantine_trips
+  max_quarantine_rate: 0.25

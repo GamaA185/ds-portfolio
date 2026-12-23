@@ -1,0 +1,27 @@
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+artifacts/*
+!artifacts/.gitkeep
+
+# Notebooks & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# keep benchmark results
+!artifacts/simulation_benchmarks.json
