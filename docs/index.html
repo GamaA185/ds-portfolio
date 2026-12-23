@@ -1,833 +1,338 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrew Gama (GamaA185) — Portfólio Interativo de Data Science & ML Engineering</title>
+  <title>Andrew Gama — Data Science, ML Engineering &amp; Analytics</title>
   <meta
     name="description"
-    content="Portfólio interativo de Andrew Gama (GamaA185): 5 projetos reais de Data Science, ML Engineering, Experimentação A/B, Hybrid RAG e Medallion Lakehouse com simuladores ao vivo."
+    content="Portfólio editorial e interativo de Data Science, ML Engineering, Econometria, Experimentação A/B, RAG Eval e Medallion Lakehouse sobre dados públicos reais."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
-  <link rel="stylesheet" href="./styles.css" />
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./shared/design-system.css" />
+  <link rel="stylesheet" href="./home.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="Início do Portfólio">
-        <span class="brand-badge">AG</span>
-        <span class="brand-text">
-          <strong>Andrew Gama</strong>
-          <small>GamaA185 · DS &amp; ML</small>
-        </span>
-      </a>
+  <header id="site-nav" class="site-nav"></header>
 
-      <nav class="topbar-actions" aria-label="Ações principais">
-        <a
-          class="btn btn-ghost"
-          href="https://github.com/GamaA185/ds-portfolio"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub Repo ↗
-        </a>
-        <a
-          class="btn btn-ghost hide-sm"
-          href="https://github.com/GamaA185"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Perfil @GamaA185
-        </a>
-        <button
-          id="theme-toggle"
-          class="btn btn-icon"
-          type="button"
-          aria-label="Alternar tema claro ou escuro"
-          title="Alternar tema claro/escuro"
-        >
-          <span id="theme-icon" aria-hidden="true">☀️</span>
-          <span id="theme-label" class="hide-sm">Claro</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
+  <main>
+    <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="hero-badge">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          Demo Interativa 100% Estática · Dados Reais Exportados dos Artefatos Locais
-        </div>
-        <h1>
-          Data Science, ML Engineering, RAG Eval &amp; <span class="gradient-text">Medallion Lakehouse</span>
+        <span class="eyebrow">Andrew Gama &middot; Data Science &amp; ML Engineering</span>
+        <h1 class="display-title hero-title">
+          Sistemas quantitativos orientados a <em>decisão econômica</em>, inferência estatística e engenharia de dados.
         </h1>
-        <p class="hero-subtitle">
-          Portfólio ponta a ponta de <strong>Andrew Gama (<code>GamaA185</code>)</strong>. Cinco sistemas
-          reais sobre bases públicas e simulações Monte Carlo determinísticas — com prevenção auditada de
-          <em>data leakage</em>, decisões orientadas a lucro esperado, contratos declarativos de dados e
-          simuladores executando ao vivo direto no navegador.
+        <p class="hero-lede">
+          Cinco estudos de caso ponta a ponta construídos sobre dados públicos reais e validações Monte Carlo determinísticas. Cada projeto opera como uma aplicação independente — da formulação econômica e prevenção de leakage aos contratos declarativos de qualidade e integração contínua.
         </p>
 
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#workspace">Explorar Simuladores ↓</a>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#estudos">Explorar estudos &#8595;</a>
           <a
-            class="btn btn-secondary"
+            class="btn-ghost"
             href="https://github.com/GamaA185/ds-portfolio"
             target="_blank"
             rel="noopener noreferrer"
-          >
-            Ver Código no GitHub ↗
-          </a>
+          >Código no GitHub &#8599;</a>
         </div>
 
-        <div class="kpi-strip" aria-label="Resumo verificado do portfólio">
-          <article class="kpi-card">
-            <span class="kpi-label">Escopo Ponta a Ponta</span>
-            <strong class="kpi-value">5 Projetos Reais</strong>
-            <span class="kpi-sub">Telco · BCB SGS · Monte Carlo · arXiv · NYC TLC</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">Qualidade &amp; Automação</span>
-            <strong class="kpi-value accent-green">63/63 Testes + CI Verde</strong>
-            <span class="kpi-sub">Pytest · Streamlit AppTest · FastAPI · Ruff</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">Escala Analítica Local</span>
-            <strong class="kpi-value accent-cyan">2,96M+ Linhas Processadas</strong>
-            <span class="kpi-sub">Conservação exata Bronze = Silver + Quarentena</span>
-          </article>
-          <article class="kpi-card">
-            <span class="kpi-label">Engenharia &amp; Licença</span>
-            <strong class="kpi-value accent-amber">100% Reprodutível &amp; MIT</strong>
-            <span class="kpi-sub">uv.lock · DuckDB · Polars · Zero Leakage</span>
-          </article>
+        <div class="rule-grid hero-summary" aria-label="Resumo quantitativo do portfólio">
+          <div class="metric-cell">
+            <div class="metric-label">Portfólio</div>
+            <div class="metric-value">05 Estudos</div>
+            <div class="metric-note">ML Tabular, Macro, A/B, RAG e Lakehouse</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Escala Auditada</div>
+            <div class="metric-value">2,96M</div>
+            <div class="metric-note">Registros reais (NYC TLC, BCB, Telco, arXiv)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Verificação Contínua</div>
+            <div class="metric-value">63 / 63</div>
+            <div class="metric-note">Testes automatizados em CI (pytest &amp; AppTest)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Licença</div>
+            <div class="metric-value">MIT</div>
+            <div class="metric-note">Ambientes travados com uv.lock e Docker</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="workspace" class="workspace container">
-      <div id="loading-banner" class="status-banner" role="status">
-        Carregando artefatos verificados de <code>docs/data/portfolio_data.json</code>…
-      </div>
-      <div id="error-banner" class="status-banner status-error hidden" role="alert"></div>
-
-      <div class="tabs-shell">
-        <div class="tabs-nav" role="tablist" aria-label="Projetos do portfólio">
-          <button
-            class="tab-btn active"
-            role="tab"
-            id="tab-btn-churn"
-            aria-selected="true"
-            aria-controls="panel-churn"
-            data-tab="churn"
-            type="button"
-          >
-            <span class="tab-num">01</span>
-            <span>Churn &amp; Lucro</span>
-          </button>
-          <button
-            class="tab-btn"
-            role="tab"
-            id="tab-btn-macro"
-            aria-selected="false"
-            aria-controls="panel-macro"
-            data-tab="macro"
-            type="button"
-          >
-            <span class="tab-num">02</span>
-            <span>Macro BR · IPCA</span>
-          </button>
-          <button
-            class="tab-btn"
-            role="tab"
-            id="tab-btn-ab"
-            aria-selected="false"
-            aria-controls="panel-ab"
-            data-tab="ab"
-            type="button"
-          >
-            <span class="tab-num">03</span>
-            <span>A/B Lab &amp; CUPED</span>
-          </button>
-          <button
-            class="tab-btn"
-            role="tab"
-            id="tab-btn-rag"
-            aria-selected="false"
-            aria-controls="panel-rag"
-            data-tab="rag"
-            type="button"
-          >
-            <span class="tab-num">04</span>
-            <span>Hybrid RAG Eval</span>
-          </button>
-          <button
-            class="tab-btn"
-            role="tab"
-            id="tab-btn-lakehouse"
-            aria-selected="false"
-            aria-controls="panel-lakehouse"
-            data-tab="lakehouse"
-            type="button"
-          >
-            <span class="tab-num">05</span>
-            <span>Local Lakehouse</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 1: CHURN & LUCRO ESPERADO ==================== -->
-      <section
-        id="panel-churn"
-        class="tab-panel active"
-        role="tabpanel"
-        aria-labelledby="tab-btn-churn"
-      >
-        <div class="panel-header">
+    <!-- Editorial Case-Study Directory -->
+    <section id="estudos" class="section">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <span class="pill pill-indigo">ML Tabular · Calibração · Decisão Econômica</span>
-            <h2>01 · Profit-Driven Churn — Simulador Econômico Ao Vivo</h2>
-            <p class="panel-desc">
-              Avaliação em tempo real sobre os <strong>1.409 clientes held-out</strong> do dataset IBM Telco
-              (<code>N = 7.043</code>). Ajuste os parâmetros econômicos abaixo e veja a política ótima
-              <code>E[Lucro] &gt; 0</code> recalcular lucro realizado, ROI e cobertura instantaneamente.
-            </p>
+            <span class="eyebrow">Diretório de Estudos &middot; 01 a 05</span>
+            <h2>Cinco problemas, cinco arquiteturas</h2>
           </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/GamaA185/ds-portfolio/tree/main/01-profit-driven-churn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver Módulo 01 ↗
-          </a>
+          <p>
+            Cada página foi projetada sob a estética e os instrumentos analíticos do seu domínio — simuladores client-side, séries econômicas e diagnósticos estatísticos.
+          </p>
         </div>
 
-        <div class="formula-bar">
-          <code>
-            E[Πᵢ] = pᵢ · γ · (Vᵢ − C_offer,ᵢ) − (1 − pᵢ) · α · C_offer,ᵢ − C_contact
-          </code>
-          <span class="formula-note">Horizonte Vᵢ = 12 meses × mensalidade × margem bruta</span>
-        </div>
-
-        <div class="card controls-card">
-          <div class="controls-top">
-            <div class="segmented" role="group" aria-label="Escolha do modelo de churn">
-              <button
-                type="button"
-                class="seg-btn active"
-                data-churn-model="logreg_baseline"
-              >
-                Logistic Regression
-                <small>AUC 0.8457 · Brier 0.1360</small>
-              </button>
-              <button
-                type="button"
-                class="seg-btn"
-                data-churn-model="lgbm_calibrated"
-              >
-                LightGBM Calibrado
-                <small>AUC 0.8370 · Brier 0.1390</small>
-              </button>
+        <div class="study-list">
+          <!-- 01 Churn -->
+          <a class="study-row" href="./churn/">
+            <div class="study-index">
+              <span class="domain-swatch" style="--swatch: #0F5132;" aria-hidden="true"></span>
+              <span>01</span>
             </div>
-            <button id="churn-reset-btn" class="btn btn-ghost btn-sm" type="button">
-              ↺ Restaurar Padrão
-            </button>
-          </div>
-
-          <div class="slider-grid">
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Margem Bruta</span>
-                <strong id="val-margin">70%</strong>
-              </div>
-              <input id="ctrl-margin" type="range" min="30" max="95" step="1" value="70" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Taxa de Retenção (γ)</span>
-                <strong id="val-save">35%</strong>
-              </div>
-              <input id="ctrl-save" type="range" min="10" max="80" step="1" value="35" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Aceite de Fiéis (α)</span>
-                <strong id="val-loyal">50%</strong>
-              </div>
-              <input id="ctrl-loyal" type="range" min="10" max="90" step="1" value="50" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Desconto da Oferta</span>
-                <strong id="val-discount">20%</strong>
-              </div>
-              <input id="ctrl-discount" type="range" min="5" max="50" step="1" value="20" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Meses da Oferta</span>
-                <strong id="val-months">3 meses</strong>
-              </div>
-              <input id="ctrl-months" type="range" min="1" max="6" step="1" value="3" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Custo de Contato ($)</span>
-                <strong id="val-contact">$5.00</strong>
-              </div>
-              <input id="ctrl-contact" type="range" min="0" max="25" step="0.5" value="5" />
-            </label>
-
-            <label class="slider-field">
-              <div class="slider-head">
-                <span>Capacidade Máxima</span>
-                <strong id="val-cap">100%</strong>
-              </div>
-              <input id="ctrl-cap" type="range" min="5" max="100" step="5" value="100" />
-            </label>
-          </div>
-        </div>
-
-        <div class="metric-grid-4">
-          <article class="metric-box">
-            <span class="metric-label">Lucro Realizado (E[Π] &gt; 0)</span>
-            <strong id="churn-kpi-profit" class="metric-val accent-green">—</strong>
-            <span id="churn-kpi-cost" class="metric-sub">Custo campanha: —</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Ganho vs. Corte Ingênuo 0.50</span>
-            <strong id="churn-kpi-gain" class="metric-val accent-cyan">—</strong>
-            <span id="churn-kpi-gain-pct" class="metric-sub">vs. corte 0.50: —</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">ROI da Campanha</span>
-            <strong id="churn-kpi-roi" class="metric-val accent-amber">—</strong>
-            <span id="churn-kpi-pr" class="metric-sub">Precisão / Recall: —</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Clientes Acionados</span>
-            <strong id="churn-kpi-targeted" class="metric-val">—</strong>
-            <span id="churn-kpi-rate" class="metric-sub">de 1.409 clientes de teste</span>
-          </article>
-        </div>
-
-        <div class="chart-grid-2">
-          <div class="card chart-card">
-            <h3>Comparação de Políticas de Acionamento</h3>
-            <p class="card-caption">Lucro líquido realizado vs. custo da campanha no conjunto de teste held-out.</p>
-            <div id="chart-churn-policies" class="plot-box"></div>
-          </div>
-          <div class="card chart-card">
-            <h3>Curva de Lucro Acumulado: E[Lucro] vs. P(Churn)</h3>
-            <p class="card-caption">Ordenar por valor econômico esperado supera o ranking puro por probabilidade de churn.</p>
-            <div id="chart-churn-curve" class="plot-box"></div>
-          </div>
-        </div>
-
-        <div class="chart-grid-2">
-          <div class="card chart-card">
-            <h3>Top 12 Drivers Globais (Mean |SHAP|)</h3>
-            <p class="card-caption">Principais atributos que explicam o risco de cancelamento no conjunto de teste.</p>
-            <div id="chart-churn-shap" class="plot-box"></div>
-          </div>
-          <div class="card chart-card">
-            <h3>Curva de Calibração (Reliability Diagram)</h3>
-            <p class="card-caption">Decisão econômica exige probabilidades bem calibradas próximas à diagonal ideal.</p>
-            <div id="chart-churn-cal" class="plot-box"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: BRAZIL MACRO NOWCAST ==================== -->
-      <section
-        id="panel-macro"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-macro"
-        hidden
-      >
-        <div class="panel-header">
-          <div>
-            <span class="pill pill-cyan">Séries Temporais · Econometria · Conformal Prediction</span>
-            <h2>02 · Brazil Macro Nowcast — Inflação IPCA (BCB SGS)</h2>
-            <p class="panel-desc">
-              Backtest <em>walk-forward</em> estrito de 36 meses (<code>2023-12</code> a <code>2026-11</code>,
-              zero <em>look-ahead</em>) sobre 5 séries oficiais do Banco Central do Brasil, com bandas
-              conformais calibradas em resíduos fora da amostra.
-            </p>
-          </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/GamaA185/ds-portfolio/tree/main/02-brazil-macro-nowcast"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver Módulo 02 ↗
-          </a>
-        </div>
-
-        <div class="metric-grid-4">
-          <article class="metric-box highlight-card">
-            <span class="metric-label">Nowcast IPCA · 2026-12</span>
-            <strong id="macro-kpi-point" class="metric-val accent-cyan">—</strong>
-            <span id="macro-kpi-delta" class="metric-sub">vs. mês anterior: —</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Intervalo Conformal 80%</span>
-            <strong id="macro-kpi-c80" class="metric-val accent-green">—</strong>
-            <span id="macro-kpi-c80-hw" class="metric-sub">meia-largura: —</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Intervalo Conformal 90%</span>
-            <strong id="macro-kpi-c90" class="metric-val accent-amber">—</strong>
-            <span id="macro-kpi-c90-hw" class="metric-sub">calibrado em 48 resíduos</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Campeão Walk-Forward (36m)</span>
-            <strong id="macro-kpi-champ" class="metric-val">—</strong>
-            <span id="macro-kpi-champ-mae" class="metric-sub">—</span>
-          </article>
-        </div>
-
-        <div class="card chart-card">
-          <div class="chart-card-head">
-            <div>
-              <h3>Walk-Forward 36 Meses + Nowcast 2026-12</h3>
-              <p class="card-caption">
-                Realizado vs. Sazonal (t-12), RidgeCV e LightGBM com banda conformal de 80%.
+            <div class="study-main">
+              <div class="study-category">ML Tabular &middot; Decisão Econômica &middot; IBM Telco</div>
+              <h3 class="study-title">Retenção orientada a lucro esperado</h3>
+              <p class="study-thesis">
+                Política individualizada E[&Pi;<sub>i</sub>] &gt; 0 sobre 1.409 clientes held-out, calibrando probabilidades e explicabilidade SHAP para superar o limiar padrão de 0,50.
               </p>
+              <div class="study-stack">
+                <span class="stack-tag">DuckDB</span>
+                <span class="stack-tag">LightGBM</span>
+                <span class="stack-tag">Calibração</span>
+                <span class="stack-tag">SHAP</span>
+              </div>
             </div>
-            <div class="segmented segmented-sm" role="group" aria-label="Banda conformal exibida">
-              <button type="button" class="seg-btn active" data-macro-band="seasonal_lag12">
-                Banda 80%: Sazonal
-              </button>
-              <button type="button" class="seg-btn" data-macro-band="ridge">
-                Banda 80%: RidgeCV (45% mais estreita)
-              </button>
+            <div class="study-metrics">
+              <div class="study-metric">
+                <div class="study-metric-val">$54,954.53</div>
+                <div class="study-metric-lbl">Lucro líquido realizado</div>
+              </div>
+              <div class="study-metric">
+                <div class="study-metric-val">+$17,234.77</div>
+                <div class="study-metric-lbl">+45,69% vs. corte 0,50</div>
+              </div>
             </div>
-          </div>
-          <div id="chart-macro-wf" class="plot-box plot-tall"></div>
-        </div>
-
-        <div class="card">
-          <h3>Leaderboard Walk-Forward (36 Meses Out-of-Sample)</h3>
-          <p class="card-caption">
-            Honestidade empírica: em horizontes mensais curtos, o baseline sazonal <code>IPCA t-12</code>
-            lidera em MAE (<code>0.2192 p.p.</code>), enquanto o <code>RidgeCV</code> entrega bandas
-            conformais 80% 45% mais estreitas (<code>0.69 p.p.</code> vs. <code>1.26 p.p.</code>).
-          </p>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Modelo</th>
-                  <th>MAE (p.p.)</th>
-                  <th>RMSE (p.p.)</th>
-                  <th>Acurácia Direcional</th>
-                  <th>Cobertura 80%</th>
-                  <th>Largura 80%</th>
-                  <th>Cobertura 90%</th>
-                  <th>Largura 90%</th>
-                </tr>
-              </thead>
-              <tbody id="macro-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: A/B TESTING LAB & CUPED ==================== -->
-      <section
-        id="panel-ab"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-ab"
-        hidden
-      >
-        <div class="panel-header">
-          <div>
-            <span class="pill pill-emerald">Inferência Estatística · Bayes · CUPED · Sequential</span>
-            <h2>03 · A/B Testing Lab &amp; CUPED — Calculadora Ao Vivo</h2>
-            <p class="panel-desc">
-              Teste de hipóteses frequentista + posterior Beta Bayesiano + detecção automática de
-              <strong>SRM (Sample Ratio Mismatch)</strong>, explorador interativo de redução de variância
-              <strong>CUPED</strong> e benchmarks Monte Carlo de <code>20.000</code> simulações.
-            </p>
-          </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/GamaA185/ds-portfolio/tree/main/03-ab-testing-lab"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver Módulo 03 ↗
+            <div class="study-cta">
+              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
+            </div>
           </a>
-        </div>
 
-        <div class="card">
-          <div class="controls-top">
-            <div>
-              <h3>Calculadora Estatística A/B + SRM + Posterior Bayesiano</h3>
-              <p class="card-caption">Insira visitantes e conversões ou carregue um cenário pronto.</p>
+          <!-- 02 Macro -->
+          <a class="study-row" href="./macro/">
+            <div class="study-index">
+              <span class="domain-swatch" style="--swatch: #8B2635;" aria-hidden="true"></span>
+              <span>02</span>
             </div>
-            <div class="preset-row" role="group" aria-label="Cenários prontos de teste A/B">
-              <button type="button" class="btn btn-ghost btn-sm" data-ab-preset="win">
-                Vitória (+10% lift)
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ab-preset="aa">
-                A/A Nulo
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ab-preset="srm">
-                Alerta SRM
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" data-ab-preset="underpowered">
-                Subamostrado
-              </button>
-            </div>
-          </div>
-
-          <div class="input-grid-5">
-            <label class="num-field">
-              <span>Visitantes Controle (nA)</span>
-              <input id="ab-nc" type="number" min="1" step="100" value="15000" />
-            </label>
-            <label class="num-field">
-              <span>Conversões Controle (cA)</span>
-              <input id="ab-cc" type="number" min="0" step="10" value="1500" />
-            </label>
-            <label class="num-field">
-              <span>Visitantes Variante (nB)</span>
-              <input id="ab-nv" type="number" min="1" step="100" value="15000" />
-            </label>
-            <label class="num-field">
-              <span>Conversões Variante (cB)</span>
-              <input id="ab-cv" type="number" min="0" step="10" value="1655" />
-            </label>
-            <label class="num-field">
-              <span>Nível de Significância (α)</span>
-              <select id="ab-alpha">
-                <option value="0.05" selected>5% (α = 0.05)</option>
-                <option value="0.01">1% (α = 0.01)</option>
-                <option value="0.10">10% (α = 0.10)</option>
-              </select>
-            </label>
-          </div>
-
-          <div id="ab-srm-alert" class="callout callout-info"></div>
-
-          <div class="metric-grid-4">
-            <article class="metric-box">
-              <span class="metric-label">Lift Relativo (B vs A)</span>
-              <strong id="ab-kpi-lift" class="metric-val accent-green">—</strong>
-              <span id="ab-kpi-rates" class="metric-sub">A: — · B: —</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">Teste Z &amp; p-valor (Bilateral)</span>
-              <strong id="ab-kpi-pval" class="metric-val">—</strong>
-              <span id="ab-kpi-z" class="metric-sub">z = —</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">IC do Lift Absoluto</span>
-              <strong id="ab-kpi-ci" class="metric-val accent-cyan">—</strong>
-              <span id="ab-kpi-decision" class="metric-sub">—</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">Bayesiano P(B &gt; A)</span>
-              <strong id="ab-kpi-bayes" class="metric-val accent-amber">—</strong>
-              <span id="ab-kpi-srm" class="metric-sub">SRM χ² p = —</span>
-            </article>
-          </div>
-
-          <div id="chart-ab-posterior" class="plot-box"></div>
-        </div>
-
-        <div class="card">
-          <div class="controls-top">
-            <div>
-              <h3>Simulador Interativo CUPED (Redução de Variância)</h3>
-              <p class="card-caption">
-                Ajuste a correlação pré-experimento <code>ρ = Corr(Y, X_pre)</code>. Em
-                <code>ρ = 0.70</code>, o benchmark Monte Carlo confirma <strong>48.98%</strong> de
-                redução (amostra efetiva <strong>1.96×</strong>).
+            <div class="study-main">
+              <div class="study-category">Econometria &middot; Séries Temporais &middot; BCB SGS</div>
+              <h3 class="study-title">Nowcasting do IPCA com bandas conformais</h3>
+              <p class="study-thesis">
+                Backtest walk-forward estrito de 36 meses sobre 5 séries oficiais do Banco Central (2010–2026), confrontando baselines sazonais com RidgeCV e LightGBM sem look-ahead.
               </p>
+              <div class="study-stack">
+                <span class="stack-tag">BCB SGS API</span>
+                <span class="stack-tag">DuckDB SQL</span>
+                <span class="stack-tag">RidgeCV</span>
+                <span class="stack-tag">Conformal</span>
+              </div>
             </div>
-          </div>
-
-          <label class="slider-field slider-wide">
-            <div class="slider-head">
-              <span>Correlação Pré-Experimento (ρ)</span>
-              <strong id="val-cuped-rho">0.70</strong>
+            <div class="study-metrics">
+              <div class="study-metric">
+                <div class="study-metric-val">0,33%</div>
+                <div class="study-metric-lbl">Nowcast IPCA 2026-12</div>
+              </div>
+              <div class="study-metric">
+                <div class="study-metric-val">0,2192 p.p.</div>
+                <div class="study-metric-lbl">MAE Sazonal t-12 (77,8% dir.)</div>
+              </div>
             </div>
-            <input id="ctrl-cuped-rho" type="range" min="0" max="0.95" step="0.01" value="0.70" />
-          </label>
+            <div class="study-cta">
+              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+          </a>
 
-          <div class="metric-grid-4">
-            <article class="metric-box">
-              <span class="metric-label">Redução de Variância (ρ²)</span>
-              <strong id="cuped-kpi-var" class="metric-val accent-green">—</strong>
-              <span class="metric-sub">Benchmark ρ=0.70: 48.98%</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">Amostra Efetiva (ESS)</span>
-              <strong id="cuped-kpi-ess" class="metric-val accent-cyan">—</strong>
-              <span class="metric-sub">1 / (1 − ρ²)</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">Economia de Tráfego / Tempo</span>
-              <strong id="cuped-kpi-save" class="metric-val accent-amber">—</strong>
-              <span class="metric-sub">Menos usuários para o mesmo poder</span>
-            </article>
-            <article class="metric-box">
-              <span class="metric-label">Fator de Desvio-Padrão</span>
-              <strong id="cuped-kpi-sd" class="metric-val">—</strong>
-              <span class="metric-sub">√(1 − ρ²) do erro padrão</span>
-            </article>
-          </div>
-        </div>
+          <!-- 03 A/B Testing -->
+          <a class="study-row" href="./ab-testing/">
+            <div class="study-index">
+              <span class="domain-swatch" style="--swatch: #1D4ED8;" aria-hidden="true"></span>
+              <span>03</span>
+            </div>
+            <div class="study-main">
+              <div class="study-category">Estatística Aplicada &middot; Experimentação Online</div>
+              <h3 class="study-title">Laboratório de experimentação A/B</h3>
+              <p class="study-thesis">
+                Inferência frequentista e bayesiana, diagnóstico de Sample Ratio Mismatch, redução de variância CUPED e fronteiras sequenciais O'Brien-Fleming validadas em 20.000 simulações.
+              </p>
+              <div class="study-stack">
+                <span class="stack-tag">Frequentista</span>
+                <span class="stack-tag">Bayesiano</span>
+                <span class="stack-tag">CUPED</span>
+                <span class="stack-tag">O'Brien-Fleming</span>
+              </div>
+            </div>
+            <div class="study-metrics">
+              <div class="study-metric">
+                <div class="study-metric-val">48,98%</div>
+                <div class="study-metric-lbl">Redução de variância CUPED</div>
+              </div>
+              <div class="study-metric">
+                <div class="study-metric-val">4,90%</div>
+                <div class="study-metric-lbl">Tipo I OBF (vs. 13,75% peeking)</div>
+              </div>
+            </div>
+            <div class="study-cta">
+              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+          </a>
 
-        <div class="chart-grid-2">
-          <div class="card chart-card">
-            <h3>Monte Carlo (20k sims): Peeking Ingênuo vs. O'Brien-Fleming</h3>
-            <p class="card-caption">
-              Monitorar K=5 vezes sem correção infla falsos positivos para 13.75%; O'Brien-Fleming controla em 4.90%.
-            </p>
-            <div id="chart-ab-peeking" class="plot-box"></div>
-          </div>
-          <div class="card chart-card">
-            <h3>Fronteiras Críticas |z| por Look (O'Brien-Fleming vs. Ingênuo)</h3>
-            <p class="card-caption">
-              Limites conservadores nos primeiros looks preservam α global de 5% no último look.
-            </p>
-            <div id="chart-ab-obf" class="plot-box"></div>
-          </div>
-        </div>
-      </section>
+          <!-- 04 RAG Eval -->
+          <a class="study-row" href="./rag-eval/">
+            <div class="study-index">
+              <span class="domain-swatch" style="--swatch: #9A4B16;" aria-hidden="true"></span>
+              <span>04</span>
+            </div>
+            <div class="study-main">
+              <div class="study-category">NLP &middot; Information Retrieval &middot; arXiv Corpus</div>
+              <h3 class="study-title">Busca híbrida e avaliação rigorosa de RAG</h3>
+              <p class="study-thesis">
+                Pipeline híbrido BM25 + LSA 128d + RRF + Reranker sobre 120 papers reais do arXiv (389 chunks), com suíte golden de 48 queries e detecção explícita de abstenção fora de domínio.
+              </p>
+              <div class="study-stack">
+                <span class="stack-tag">BM25 + RRF</span>
+                <span class="stack-tag">Reranker</span>
+                <span class="stack-tag">FastAPI</span>
+                <span class="stack-tag">DuckDB</span>
+              </div>
+            </div>
+            <div class="study-metrics">
+              <div class="study-metric">
+                <div class="study-metric-val">0,9722</div>
+                <div class="study-metric-lbl">MRR@10 Hybrid + Rerank</div>
+              </div>
+              <div class="study-metric">
+                <div class="study-metric-val">100,0%</div>
+                <div class="study-metric-lbl">Abstenção OOD &amp; citações</div>
+              </div>
+            </div>
+            <div class="study-cta">
+              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+          </a>
 
-      <!-- ==================== TAB 4: HYBRID RAG & EVAL ENGINE ==================== -->
-      <section
-        id="panel-rag"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-rag"
-        hidden
-      >
-        <div class="panel-header">
-          <div>
-            <span class="pill pill-violet">NLP · Hybrid Search (BM25 + LSA + RRF) · Guardrails</span>
-            <h2>04 · Hybrid RAG &amp; Evaluation Engine — arXiv Corpus</h2>
-            <p class="panel-desc">
-              Motor RAG determinístico sobre <strong>120 papers reais do arXiv</strong>
-              (<code>389</code> chunks em DuckDB) avaliado em suíte <em>golden</em> de
-              <strong>48 queries</strong> (<code>36</code> respondíveis + <code>12</code> fora de domínio para
-              teste explícito de abstenção contra alucinação).
-            </p>
-          </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/GamaA185/ds-portfolio/tree/main/04-rag-eval-engine"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver Módulo 04 ↗
+          <!-- 05 Lakehouse -->
+          <a class="study-row" href="./lakehouse/">
+            <div class="study-index">
+              <span class="domain-swatch" style="--swatch: #181B1F;" aria-hidden="true"></span>
+              <span>05</span>
+            </div>
+            <div class="study-main">
+              <div class="study-category">Engenharia de Dados &middot; Medallion &middot; NYC TLC</div>
+              <h3 class="study-title">Lakehouse Medallion local em escala</h3>
+              <p class="study-thesis">
+                Arquitetura Bronze–Silver–Gold sobre 2,96 milhões de corridas NYC Yellow Taxi com ingestão idempotente SHA-256, conservação exata de linhas via ANTI JOIN e benchmark DuckDB vs. Polars.
+              </p>
+              <div class="study-stack">
+                <span class="stack-tag">DuckDB</span>
+                <span class="stack-tag">Polars</span>
+                <span class="stack-tag">Parquet</span>
+                <span class="stack-tag">YAML Contracts</span>
+              </div>
+            </div>
+            <div class="study-metrics">
+              <div class="study-metric">
+                <div class="study-metric-val">31 / 31</div>
+                <div class="study-metric-lbl">Contratos YAML PASS (diff = 0)</div>
+              </div>
+              <div class="study-metric">
+                <div class="study-metric-val">3,27&times;</div>
+                <div class="study-metric-lbl">Polars LazyFrame vs. DuckDB</div>
+              </div>
+            </div>
+            <div class="study-cta">
+              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
+            </div>
           </a>
         </div>
+      </div>
+    </section>
 
-        <div class="metric-grid-4">
-          <article class="metric-box">
-            <span class="metric-label">Corpus Real Indexado</span>
-            <strong id="rag-kpi-corpus" class="metric-val">—</strong>
-            <span id="rag-kpi-backend" class="metric-sub">—</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Hybrid RRF + Rerank</span>
-            <strong id="rag-kpi-r1" class="metric-val accent-green">—</strong>
-            <span id="rag-kpi-r5" class="metric-sub">—</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Acurácia de Abstenção (OOD)</span>
-            <strong id="rag-kpi-abstain" class="metric-val accent-cyan">—</strong>
-            <span class="metric-sub">0% false answer rate em 12 queries OOD</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Faithfulness &amp; Citação</span>
-            <strong id="rag-kpi-faith" class="metric-val accent-amber">—</strong>
-            <span class="metric-sub">Síntese extrativa auditada contra alucinação</span>
-          </article>
-        </div>
-
-        <div id="rag-honest-note" class="callout callout-amber"></div>
-
-        <div class="chart-grid-2">
-          <div class="card chart-card">
-            <h3>Comparativo de Métricas por Estratégia de Recuperação</h3>
-            <p class="card-caption">
-              O reranker recupera o ruído do LSA-128d elevando Recall@1 de 0.7778 para 0.9444 e MRR@10 para 0.9722.
-            </p>
-            <div id="chart-rag-metrics" class="plot-box"></div>
-          </div>
-          <div class="card chart-card">
-            <h3>Latência Média: Retrieval vs. End-to-End (ms)</h3>
-            <p class="card-caption">
-              Trade-off real entre custo computacional e ganho de precisão no topo do ranking.
-            </p>
-            <div id="chart-rag-latency" class="plot-box"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="controls-top">
-            <div>
-              <h3>Amostra de Papers Reais Indexados no DuckDB (12 Categorias)</h3>
-              <p class="card-caption">Pesquise por título, categoria, autor ou termo técnico.</p>
-            </div>
-            <div class="rag-filters">
-              <input
-                id="rag-search"
-                class="search-input"
-                type="search"
-                placeholder="Filtrar papers (ex.: MoE, LLM, cs.LG, RL)..."
-                aria-label="Filtrar papers indexados"
-              />
-              <select id="rag-cat-filter" class="select-input" aria-label="Filtrar por categoria">
-                <option value="ALL">Todas as categorias</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>arXiv ID</th>
-                  <th>Categoria</th>
-                  <th>Título &amp; Resumo</th>
-                  <th>Chunks</th>
-                  <th>Data</th>
-                </tr>
-              </thead>
-              <tbody id="rag-papers-body"></tbody>
-            </table>
-          </div>
-          <p id="rag-papers-count" class="table-footnote"></p>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 5: LOCAL MEDALLION LAKEHOUSE ==================== -->
-      <section
-        id="panel-lakehouse"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-lakehouse"
-        hidden
-      >
-        <div class="panel-header">
+    <!-- Architecture & Engineering Standards -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
           <div>
-            <span class="pill pill-amber">Data Engineering · Medallion · DuckDB vs Polars · YAML Contracts</span>
-            <h2>05 · Local Medallion Lakehouse — NYC Taxi (2,96M Linhas)</h2>
-            <p class="panel-desc">
-              Arquitetura <strong>Bronze → Silver (+ Quarentena) → Gold</strong> sobre
-              <strong>2.964.624 corridas</strong> oficiais do NYC TLC Yellow Taxi (Jan/2024), com ingestão
-              idempotente SHA-256, contrato de qualidade declarativo em YAML e benchmark de throughput.
-            </p>
+            <span class="eyebrow">Arquitetura &amp; Padrões de Engenharia</span>
+            <h2>Critérios transversais do monorepositório</h2>
           </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/GamaA185/ds-portfolio/tree/main/05-local-lakehouse"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ver Módulo 05 ↗
-          </a>
-        </div>
-
-        <div class="metric-grid-4">
-          <article class="metric-box">
-            <span class="metric-label">Conservação Exata (diff = 0)</span>
-            <strong id="lh-kpi-bronze" class="metric-val">—</strong>
-            <span id="lh-kpi-split" class="metric-sub">—</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Contrato de Qualidade YAML</span>
-            <strong id="lh-kpi-quality" class="metric-val accent-green">—</strong>
-            <span class="metric-sub">Completeness · Uniqueness · FK · Domain</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Receita Gold (Jan/2024)</span>
-            <strong id="lh-kpi-revenue" class="metric-val accent-cyan">—</strong>
-            <span id="lh-kpi-corridors" class="metric-sub">—</span>
-          </article>
-          <article class="metric-box">
-            <span class="metric-label">Polars vs. DuckDB (2,83M)</span>
-            <strong id="lh-kpi-speedup" class="metric-val accent-amber">—</strong>
-            <span id="lh-kpi-times" class="metric-sub">—</span>
-          </article>
-        </div>
-
-        <div class="card chart-card">
-          <h3>Receita Diária NYC Yellow Taxi — Jan/2024 (31 Dias &amp; Anomalias)</h3>
-          <p class="card-caption">
-            Série diária da tabela Gold <code>mart_daily_kpis</code> com média móvel 7d retroativa e os
-            <strong>2 dias anômalos</strong> destacados por z-score (04/Jan e 07/Jan).
+          <p>
+            Decisões metodológicas e de infraestrutura aplicadas de forma consistente nos cinco módulos.
           </p>
-          <div id="chart-lh-daily" class="plot-box plot-tall"></div>
         </div>
 
-        <div class="chart-grid-2">
-          <div class="card chart-card">
-            <h3>Motivos de Quarentena (129.672 Registros Rejeitados)</h3>
-            <p class="card-caption">
-              4,37% da camada Bronze isolados com rastreabilidade sem perda de dados (<code>diff = 0</code>).
+        <div class="grid-3">
+          <div class="standard-col">
+            <div class="standard-num">01 / Business-First Modeling</div>
+            <h3>Decisão econômica acima de métricas de vaidade</h3>
+            <p>
+              Classificadores são calibrados para maximizar lucro esperado líquido e séries temporais reportam intervalos conformais auditados, conectando diretamente saída estatística a política de ação e risco.
             </p>
-            <div id="chart-lh-quarantine" class="plot-box"></div>
           </div>
-          <div class="card chart-card">
-            <h3>Benchmark de Throughput: Polars LazyFrame vs. DuckDB SQL</h3>
-            <p class="card-caption">
-              Agregação <code>GROUP BY (borough, hour, is_weekend)</code> sobre 2.834.952 linhas com paridade 100% verificada.
+
+          <div class="standard-col">
+            <div class="standard-num">02 / Zero-Leakage Discipline</div>
+            <h3>Honestidade empírica e validação estrita</h3>
+            <p>
+              Validação walk-forward sem look-ahead, variáveis construídas exclusivamente com janelas retroativas e confronto transparente contra baselines simples — reportando quando o baseline vence.
             </p>
-            <div id="chart-lh-bench" class="plot-box"></div>
+          </div>
+
+          <div class="standard-col">
+            <div class="standard-num">03 / Reproducible Engineering</div>
+            <h3>Contratos declarativos e CI hermético</h3>
+            <p>
+              Todos os projetos compartilham layout <code>src/</code>, dependências travadas via <code>uv.lock</code>, contratos YAML de integridade, suíte <code>pytest</code> + <code>AppTest</code> + <code>FastAPI TestClient</code> e matriz GitHub Actions.
+            </p>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Linhagem Medallion &amp; Regras de Qualidade (31/31 PASS)</h3>
-          <p class="card-caption">
-            Fluxo auditado em DuckDB SQL + Parquet particionado com verificação automática de integridade.
-          </p>
-          <div id="lh-lineage-grid" class="lineage-grid"></div>
+        <div class="template-bar">
+          <div class="template-bar-copy">
+            <strong>Fábrica de projetos padronizados — ds-project-template</strong>
+            <span>
+              Gerador CLI open-source que instancia novos módulos com pyproject.toml, ruff, pytest, Dockerfile e automação cross-platform em segundos.
+            </span>
+          </div>
+          <div class="template-bar-actions">
+            <a
+              class="btn-ghost"
+              href="https://github.com/GamaA185/ds-portfolio/tree/main/ds-project-template"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Explorar ds-project-template &#8599;</a>
+            <a
+              class="btn-ghost"
+              href="https://github.com/GamaA185/ds-portfolio/blob/main/ROADMAP.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Ler Roadmap &#8599;</a>
+          </div>
         </div>
-      </section>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Andrew Gama (<code>GamaA185</code>)</strong> · Portfólio Open-Source de Data Science &amp; ML Engineering (Licença MIT)
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/GamaA185/ds-portfolio" target="_blank" rel="noopener noreferrer">Repositório</a>
-        <span>·</span>
-        <a href="https://github.com/GamaA185/ds-portfolio/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">CI Status</a>
-        <span>·</span>
-        <span id="footer-exported-at">Dados verificados</span>
-      </div>
-    </div>
-  </footer>
+  <footer id="site-footer" class="page-footer"></footer>
+
+  <script src="./shared/chart-kit.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      if (window.PortfolioKit) {
+        window.PortfolioKit.renderNav('home', '.');
+        window.PortfolioKit.renderFooter('.', null, {
+          label: '01 Retenção Orientada a Lucro',
+          href: './churn/'
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

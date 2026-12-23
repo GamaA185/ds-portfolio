@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 · Laboratório de Experimentação A/B — Andrew Gama</title>
+  <meta name="description" content="Inferência frequentista e bayesiana, diagnóstico de SRM, redução de variância CUPED e testes sequenciais O'Brien-Fleming validados em 20.000 simulações Monte Carlo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="../shared/design-system.css">
+  <link rel="stylesheet" href="./ab.css">
+</head>
+<body>
+  <header id="site-nav"></header>
+
+  <main class="container ab-page">
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <span class="eyebrow">03 · ESTATÍSTICA APLICADA &amp; EXPERIMENTAÇÃO</span>
+        <a class="repo-link" href="https://github.com/GamaA185/ds-portfolio/tree/main/03-ab-testing-engine" target="_blank" rel="noopener noreferrer">03-ab-testing-engine ↗</a>
+      </div>
+      <h1 class="display-title">Laboratório de Experimentação A/B</h1>
+      <p class="lede">
+        Motor de inferência para experimentação de produto combinando testes frequentistas, posteriors bayesianos Beta-Binomial, diagnóstico automático de Sample Ratio Mismatch (SRM), redução de variância CUPED e fronteiras sequenciais O'Brien-Fleming — todas as propriedades estatísticas auditadas em 20.000 simulações Monte Carlo.
+      </p>
+      <div class="rule-grid ab-hero-strip" id="ab-hero-strip">
+        <div class="metric-cell">
+          <div class="metric-label">Erro Tipo I (A/A)</div>
+          <div class="metric-value" id="hero-aa">4,78%</div>
+          <div class="metric-note">alvo α = 5,00% · 20k sims</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Poder Empírico</div>
+          <div class="metric-value" id="hero-power">80,35%</div>
+          <div class="metric-note">alvo 80,0% · N = 14.751/braço</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Redução CUPED (ρ = 0,70)</div>
+          <div class="metric-value" id="hero-cuped">48,98%</div>
+          <div class="metric-note">teórico 49,00% · ESS 1,96×</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">O'Brien-Fleming (K = 5)</div>
+          <div class="metric-value" id="hero-obf">4,90%</div>
+          <div class="metric-note">vs. 13,75% peeking ingênuo</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">WORKBENCH INTERATIVO</span>
+          <h2>Inferência Frequentista, Bayesiana &amp; Diagnóstico SRM</h2>
+        </div>
+        <p class="section-desc">
+          Selecione um cenário pré-configurado ou altere os contadores de visitantes e conversões para recalcular SRM, teste z bilateral, intervalo de confiança do lift relativo e densidade posterior Beta-Binomial em tempo real.
+        </p>
+      </div>
+
+      <div class="workbench ab-workbench">
+        <aside class="panel ab-controls">
+          <div class="ab-panel-title">Cenários rápidos</div>
+          <div class="preset-group" id="ab-presets" role="group" aria-label="Cenários de experimento">
+            <button type="button" class="preset-btn is-active" data-preset="lift">Lift Real (+10%)</button>
+            <button type="button" class="preset-btn" data-preset="aa">A/A Sem Efeito</button>
+            <button type="button" class="preset-btn" data-preset="srm">Desequilíbrio SRM</button>
+          </div>
+
+          <div class="ab-divider"></div>
+
+          <div class="ab-input-grid">
+            <div class="field-group">
+              <label class="field-label" for="ab-na">Visitantes A (Controle)</label>
+              <input class="num-input" type="number" id="ab-na" min="10" step="100" value="15000">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ab-ca">Conversões A</label>
+              <input class="num-input" type="number" id="ab-ca" min="0" step="10" value="1500">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ab-nb">Visitantes B (Tratamento)</label>
+              <input class="num-input" type="number" id="ab-nb" min="10" step="100" value="15000">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ab-cb">Conversões B</label>
+              <input class="num-input" type="number" id="ab-cb" min="0" step="10" value="1650">
+            </div>
+          </div>
+
+          <div class="field-group ab-alpha-group">
+            <label class="field-label" for="ab-alpha">Nível de significância (α)</label>
+            <select class="num-input" id="ab-alpha">
+              <option value="0.01">0,01 (IC 99%)</option>
+              <option value="0.05" selected>0,05 (IC 95%)</option>
+              <option value="0.10">0,10 (IC 90%)</option>
+            </select>
+          </div>
+
+          <div class="ab-rate-summary">
+            <div class="rate-row">
+              <span>Taxa Variante A</span>
+              <strong id="ab-rate-a">10,00%</strong>
+            </div>
+            <div class="rate-row">
+              <span>Taxa Variante B</span>
+              <strong id="ab-rate-b">11,00%</strong>
+            </div>
+            <div class="rate-row">
+              <span>Split observado (A / B)</span>
+              <strong id="ab-split">50,0% / 50,0%</strong>
+            </div>
+          </div>
+        </aside>
+
+        <div class="ab-stage">
+          <div class="srm-banner is-ok" id="ab-srm-banner" role="status" aria-live="polite">
+            <div class="srm-banner-head">
+              <span class="srm-label">Diagnóstico SRM (χ² 1 g.l. vs. 50/50)</span>
+              <span class="pill pill-ok" id="ab-srm-pill">Íntegro</span>
+            </div>
+            <p class="srm-detail" id="ab-srm-detail">
+              Split 50,00% / 50,00% consistente com aleatorização balanceada (χ² = 0,000, p = 1,0000).
+            </p>
+          </div>
+
+          <div class="rule-grid ab-kpi-strip">
+            <div class="metric-cell">
+              <div class="metric-label">Lift Relativo</div>
+              <div class="metric-value" id="ab-kpi-lift">+10,00%</div>
+              <div class="metric-note" id="ab-kpi-lift-note">+1,00 pp absoluto</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">p-value (z-test)</div>
+              <div class="metric-value" id="ab-kpi-pval">0,0047</div>
+              <div class="metric-note" id="ab-kpi-pval-note">Significativo (α = 0,05)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label" id="ab-kpi-ci-label">IC 95% do Lift</div>
+              <div class="metric-value" id="ab-kpi-ci">[+3,0%; +17,0%]</div>
+              <div class="metric-note" id="ab-kpi-ci-note">Δ absoluto via método delta</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">P(B &gt; A)</div>
+              <div class="metric-value" id="ab-kpi-prob">99,77%</div>
+              <div class="metric-note" id="ab-kpi-prob-note">Posterior Beta(1+c, 1+n-c)</div>
+            </div>
+          </div>
+
+          <div class="panel ab-chart-panel">
+            <div class="chart-panel-head">
+              <div>
+                <h3 class="chart-title">Densidade Posterior das Taxas de Conversão</h3>
+                <p class="chart-subtitle">Distribuições Beta-Binomial conjugadas com prior uniforme Beta(1, 1)</p>
+              </div>
+              <div class="chart-legend-inline">
+                <span class="legend-item"><i class="swatch swatch-a"></i>Variante A</span>
+                <span class="legend-item"><i class="swatch swatch-b"></i>Variante B</span>
+              </div>
+            </div>
+            <div class="chart-box ab-posterior-box" id="ab-posterior-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">REDUÇÃO DE VARIÂNCIA</span>
+          <h2>Simulador CUPED (Controlled-experiment Using Pre-Experiment Data)</h2>
+        </div>
+        <p class="section-desc">
+          Ao ajustar a métrica de saída pela covariável pré-experimento <code>Y_cuped = Y − θ(X − E[X])</code>, a variância cai exatamente por <code>ρ²</code>, multiplicando o tamanho efetivo da amostra sem coletar um único usuário adicional.
+        </p>
+      </div>
+
+      <div class="panel cuped-controls-bar">
+        <div class="control-group">
+          <div class="control-row">
+            <label for="cuped-rho">Correlação pré/pós (ρ)</label>
+            <span class="mono-readout" id="cuped-rho-val">0,70</span>
+          </div>
+          <input type="range" id="cuped-rho" min="0" max="0.95" step="0.01" value="0.70">
+        </div>
+        <div class="control-group">
+          <div class="control-row">
+            <label for="cuped-n">Amostra base por braço (N)</label>
+            <span class="mono-readout" id="cuped-n-val">2.000</span>
+          </div>
+          <input type="range" id="cuped-n" min="500" max="20000" step="500" value="2000">
+        </div>
+      </div>
+
+      <div class="rule-grid cuped-kpi-strip">
+        <div class="metric-cell">
+          <div class="metric-label">Redução de Variância (ρ²)</div>
+          <div class="metric-value" id="cuped-var-red">49,00%</div>
+          <div class="metric-note">Fator (1 − ρ²) = <span id="cuped-factor">0,510</span></div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Multiplicador ESS</div>
+          <div class="metric-value" id="cuped-ess">1,96×</div>
+          <div class="metric-note">Amostra efetiva: <span id="cuped-ess-n">3.922</span>/braço</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Compressão do Erro-Padrão</div>
+          <div class="metric-value" id="cuped-se-red">28,59%</div>
+          <div class="metric-note">SE: <span id="cuped-se-pair">0,0316 → 0,0225</span></div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Benchmark Verificado (ρ = 0,70)</div>
+          <div class="metric-value" id="cuped-mc-ref">48,98%</div>
+          <div class="metric-note" id="cuped-mc-note">Empírico vs. 49,00% teórico (2k sims)</div>
+        </div>
+      </div>
+
+      <div class="panel ab-chart-panel">
+        <div class="chart-panel-head">
+          <div>
+            <h3 class="chart-title">Comparação de Intervalo de Confiança 95%: Tradicional vs. CUPED</h3>
+            <p class="chart-subtitle">Estimativa de efeito verdadeiro ilustrativo (+0,050) escalada pelo erro-padrão calibrado do benchmark</p>
+          </div>
+        </div>
+        <div class="chart-box ab-cuped-box" id="cuped-ci-chart"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">TESTES SEQUENCIAIS &amp; AUDITORIA MONTE CARLO</span>
+          <h2>Peeking Ingênuo vs. O'Brien-Fleming e Prova Empírica</h2>
+        </div>
+        <p class="section-desc">
+          Olhar o p-value repetidamente em <code>K = 5</code> inspeções com limite fixo <code>z = 1,96</code> infla falsos positivos de 5% para 13,75%. Fronteiras O'Brien-Fleming preservam o erro Tipo I global em 4,90%.
+        </p>
+      </div>
+
+      <div class="grid-2 ab-seq-grid">
+        <div class="panel ab-chart-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h3 class="chart-title">Fronteiras Críticas |z| por Inspeção (K = 5)</h3>
+              <p class="chart-subtitle">O'Brien-Fleming exige evidência rigorosa no início e converge para ~2,04 no look final</p>
+            </div>
+          </div>
+          <div class="chart-box ab-seq-box" id="ab-seq-chart"></div>
+          <div class="callout ab-seq-callout" id="ab-peeking-callout">
+            Em 20.000 simulações A/A com 5 inspeções (1.000 usuários/braço por look), o peeking ingênuo gerou <strong>13,75%</strong> de falsos positivos, enquanto O'Brien-Fleming manteve <strong>4,90%</strong> (vs. <strong>4,99%</strong> em inspeção única).
+          </div>
+        </div>
+
+        <div class="panel ab-table-panel">
+          <div class="chart-panel-head">
+            <div>
+              <h3 class="chart-title">Auditoria Monte Carlo (5 Benchmarks)</h3>
+              <p class="chart-subtitle">Resultados reproduzíveis exportados de <code>03-ab-testing-engine</code></p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th class="num">Teórico</th>
+                  <th class="num">Empírico</th>
+                  <th class="num">Sims</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ab-mc-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../shared/chart-kit.js"></script>
+  <script src="./ab.js"></script>
+</body>
+</html>

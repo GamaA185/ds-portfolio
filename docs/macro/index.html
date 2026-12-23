@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Monitor Macroeconômico &amp; Nowcasting do IPCA — Andrew Gama</title>
+  <meta name="description" content="Boletim interativo de nowcasting do IPCA mensal com dados oficiais do BCB SGS, backtest walk-forward de 36 meses e bandas conformais." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/design-system.css" />
+  <link rel="stylesheet" href="./macro.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="../shared/chart-kit.js" defer></script>
+  <script src="./macro.js" defer></script>
+</head>
+<body>
+  <header id="site-nav" class="site-nav"></header>
+
+  <main class="container macro-page">
+    <!-- Editorial Masthead -->
+    <section class="masthead">
+      <nav class="breadcrumb" aria-label="Navegação estrutural">
+        <a href="../">Portfólio</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span>02 · Econometria &amp; Nowcasting IPCA</span>
+      </nav>
+
+      <div class="masthead-rule">
+        <div class="masthead-top">
+          <p class="eyebrow">02 · ECONOMETRIA &amp; SÉRIES TEMPORAIS · BCB SGS</p>
+          <a class="btn-ghost" href="https://github.com/GamaA185/ds-portfolio/tree/main/02-macro-nowcasting" target="_blank" rel="noopener noreferrer">
+            Código 02-macro-nowcasting &nearr;
+          </a>
+        </div>
+        <h1 class="display-title">Monitor Macroeconômico &amp; Nowcasting do IPCA</h1>
+        <div class="masthead-meta">
+          <span>5 séries oficiais BCB SGS</span>
+          <span class="meta-dot" aria-hidden="true">&middot;</span>
+          <span>2010&ndash;2026</span>
+          <span class="meta-dot" aria-hidden="true">&middot;</span>
+          <span>Walk-Forward 36 meses (Dez/2023 &ndash; Nov/2026)</span>
+          <span class="meta-dot" aria-hidden="true">&middot;</span>
+          <span>Incerteza via Split Conformal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nowcast Headline Bulletin (2026-12) -->
+    <section class="section bulletin-section" aria-labelledby="bulletin-heading">
+      <div class="bulletin-header">
+        <h2 id="bulletin-heading" class="bulletin-kicker">BOLETIM DE PROJEÇÃO · REFERÊNCIA <span id="fc-target-date">2026-12</span></h2>
+        <span id="fc-observed-ref" class="bulletin-ref">Último observado (2026-11): 0,36% a.m.</span>
+      </div>
+
+      <div class="bulletin-grid" aria-live="polite">
+        <div class="bulletin-lead">
+          <span class="metric-label">Projeção Pontual IPCA Mensal</span>
+          <div class="lead-number-row">
+            <span id="fc-point" class="lead-value">0,33%</span>
+            <span id="fc-delta" class="lead-delta">-0,03 p.p. vs. Nov/2026</span>
+          </div>
+          <p class="lead-caption">
+            Variação mensal estimada sem vazamento futuro, com calibração sobre os últimos <span id="fc-residuals-n">48</span> resíduos walk-forward.
+          </p>
+        </div>
+
+        <div class="bulletin-cells">
+          <div class="metric-cell">
+            <span class="metric-label">Intervalo Conformal 80%</span>
+            <span id="fc-band-80" class="metric-value">[-0,15%, 0,81%]</span>
+            <span id="fc-band-80-hw" class="metric-note">Meia-largura: &plusmn;0,48 p.p.</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Intervalo Conformal 90%</span>
+            <span id="fc-band-90" class="metric-value">[-0,42%, 1,08%]</span>
+            <span id="fc-band-90-hw" class="metric-note">Meia-largura: &plusmn;0,75 p.p.</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Modelo Campeão (MAE)</span>
+            <span id="fc-champion" class="metric-value champion-name">Sazonal t-12</span>
+            <span class="metric-note">Menor erro médio absoluto em 36 meses</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Walk-Forward Fan Chart -->
+    <section class="section" aria-labelledby="fanchart-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">AVALIAÇÃO FORA DA AMOSTRA · 2023-12 A 2026-11</p>
+          <h2 id="fanchart-heading" class="section-title">Fan Chart Walk-Forward &amp; Bandas Conformais</h2>
+        </div>
+        <p class="section-subtitle">
+          Compare a inflação mensal realizada (linha bordô) contra previsões 1 passo à frente e bandas de incerteza calibradas empiricamente.
+        </p>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="chart-toolbar" role="region" aria-label="Controles do gráfico walk-forward">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Modelos exibidos</span>
+            <div class="model-checks">
+              <label class="check-chip is-navy">
+                <input type="checkbox" id="chk-seasonal" checked />
+                <span>Sazonal t-12</span>
+              </label>
+              <label class="check-chip is-teal">
+                <input type="checkbox" id="chk-ridge" checked />
+                <span>RidgeCV</span>
+              </label>
+              <label class="check-chip is-amber">
+                <input type="checkbox" id="chk-lgbm" />
+                <span>LightGBM</span>
+              </label>
+              <label class="check-chip is-slate">
+                <input type="checkbox" id="chk-persistence" />
+                <span>Persistência t-1</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="toolbar-group">
+              <span class="toolbar-label">Banda conformal</span>
+              <div class="segmented" role="group" aria-label="Nível da banda conformal">
+                <button type="button" id="btn-band-80" class="seg-btn is-active" data-band="80">Banda 80%</button>
+                <button type="button" id="btn-band-90" class="seg-btn" data-band="90">Banda 90%</button>
+                <button type="button" id="btn-band-none" class="seg-btn" data-band="none">Ocultar banda</button>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <span class="toolbar-label">Modelo da banda</span>
+              <div class="segmented" role="group" aria-label="Modelo da banda conformal">
+                <button type="button" id="btn-band-ridge" class="seg-btn is-active" data-band-model="ridge">RidgeCV</button>
+                <button type="button" id="btn-band-seasonal" class="seg-btn" data-band-model="seasonal_lag12">Sazonal t-12</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="chart-fanchart" class="chart-box chart-hero"></div>
+        <p id="fanchart-caption" class="chart-footnote">
+          Banda conformal 80% do RidgeCV: cobertura empírica de 75,0% com largura média de 0,69 p.p. (45,0% mais estreita que Sazonal t-12).
+        </p>
+      </div>
+    </section>
+
+    <!-- Leaderboard Table & MAE vs Width Trade-off -->
+    <section class="section" aria-labelledby="leaderboard-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">DESEMPENHO COMPARATIVO · 36 MESES</p>
+          <h2 id="leaderboard-heading" class="section-title">Placar Walk-Forward &amp; Trade-off de Incerteza</h2>
+        </div>
+        <p class="section-subtitle">
+          Acurácia pontual isolada esconde a nitidez dos intervalos: o RidgeCV mantém MAE praticamente empatado com o campeão sazonal enquanto reduz em 45% a largura média da banda 80%.
+        </p>
+      </div>
+
+      <div class="leaderboard-layout">
+        <div class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Métricas Walk-Forward (Dez/2023 &ndash; Nov/2026)</h3>
+              <p class="panel-desc">Todos os modelos avaliados exatamente na mesma janela de 36 meses, sem reajuste retroativo.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Modelo</th>
+                  <th class="num">MAE (p.p.)</th>
+                  <th class="num">RMSE (p.p.)</th>
+                  <th class="num">Acurácia Dir.</th>
+                  <th class="num">Cobertura 80%</th>
+                  <th class="num">Largura 80%</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-macro-leaderboard">
+                <tr>
+                  <td colspan="6" class="table-loading">Carregando placar walk-forward...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Trade-off: Erro Pontual (MAE) vs. Largura da Banda 80%</h3>
+              <p class="panel-desc">Quanto mais à esquerda e abaixo, melhor: menor erro médio e intervalos mais informativos.</p>
+            </div>
+          </div>
+          <div id="chart-tradeoff" class="chart-box chart-tradeoff"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empirical Honesty & Anti-Leakage Architecture -->
+    <section class="section" aria-labelledby="essays-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">NOTAS ECONOMÉTRICAS &amp; ENGENHARIA</p>
+          <h2 id="essays-heading" class="section-title">Honestidade Empírica e Arquitetura Anti-Vazamento</h2>
+        </div>
+      </div>
+
+      <div class="grid-2 essays-grid">
+        <article class="panel essay-card">
+          <h3 class="essay-title">Por que baselines fortes são difíceis de bater em macro mensal</h3>
+          <p class="essay-body">
+            Séries mensais de inflação possuem amostras curtas (<code>n = 191</code> meses desde 2011),
+            baixa relação sinal-ruído e forte sazonalidade intra-anual (reajustes escolares em fevereiro,
+            alimentos in natura, tarifas administradas). Nesse regime, modelos de árvores não lineares como o
+            <strong>LightGBM</strong> (MAE <code>0,2531 p.p.</code>) sofrem com variância excessiva em janelas rolantes.
+          </p>
+          <p class="essay-body">
+            Reportar que o benchmark <strong>Sazonal t-12</strong> lidera em MAE (<code>0,2192 p.p.</code>) não é
+            falha de modelagem — é disciplina científica. Ao mesmo tempo, o <strong>RidgeCV</strong>
+            (<code>0,2253 p.p.</code>, diferença de apenas <code>0,0061 p.p.</code>) entrega resíduos muito mais
+            estáveis, cortando em <strong>45,0%</strong> a largura média do intervalo conformal 80%
+            (<code>0,69 p.p.</code> vs. <code>1,26 p.p.</code>).
+          </p>
+        </article>
+
+        <article class="panel essay-card">
+          <h3 class="essay-title">Lags estritamente retroativos e tratamento de ragged edge no DuckDB</h3>
+          <p class="essay-body">
+            No mundo real, indicadores do <strong>Banco Central (SGS)</strong> não são divulgados no mesmo dia:
+            enquanto Selic e PTAX têm atualização diária, o IBC-Br chega com defasagem de até dois meses
+            (<em>ragged edge</em>). Misturar valores contemporâneos no treino cria vazamento temporal invisível
+            que infla artificialmente o backtest.
+          </p>
+          <div class="callout">
+            <strong>Regra de ferro no feature mart DuckDB:</strong> todas as covariáveis entram exclusivamente via
+            <code>LAG()</code> retroativos alinhados à data de referência, o re-treino ocorre em janela expansiva
+            mês a mês e os quantis conformais usam apenas resíduos estritamente anteriores a <code>t</code>.
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="page-footer"></footer>
+</body>
+</html>

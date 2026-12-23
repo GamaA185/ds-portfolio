@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Lakehouse Medallion Local — Andrew Gama</title>
+  <meta name="description" content="Console de engenharia de dados do Lakehouse Medallion local em DuckDB e Polars sobre 2,96 milhões de corridas reais do NYC TLC (Jan/2024), com 31/31 contratos YAML e conservação exata de registros.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <link rel="stylesheet" href="../shared/design-system.css">
+  <link rel="stylesheet" href="./lakehouse.css">
+</head>
+<body class="theme-lakehouse">
+  <div id="site-nav"></div>
+
+  <main class="container lh-main">
+    <!-- 1. Systems Header -->
+    <header class="lh-header">
+      <div class="lh-header-top">
+        <p class="eyebrow">05 &middot; ENGENHARIA DE DADOS &amp; ANALYTICS &middot; NYC TLC JAN/2024</p>
+        <span class="lh-status-tag" id="header-contract-status">CONTRATOS 31/31 PASS</span>
+      </div>
+      <h1 class="display-title">Lakehouse Medallion Local em Escala</h1>
+      <p class="lede">
+        Pipeline analítico em camadas <strong>Bronze &rarr; Silver &rarr; Gold</strong> processando
+        <strong>2.964.624</strong> corridas reais do NYC Yellow Taxi (Jan/2024) com ingestão idempotente via SHA-256,
+        conservação exata de linhas via <code>ANTI JOIN</code> (<code>diff = 0</code>), <strong>31/31</strong> contratos
+        de qualidade em YAML e benchmark comparativo entre DuckDB SQL e Polars LazyFrame.
+      </p>
+      <div class="lh-header-actions">
+        <a class="btn-primary" href="https://github.com/GamaA185/ds-portfolio/tree/main/projects/05-local-lakehouse" target="_blank" rel="noopener noreferrer">
+          Ver projeto 05-local-lakehouse no GitHub &nearr;
+        </a>
+        <div class="lh-meta-specs">
+          <span>Janela: <strong id="meta-window">2024-01-01 &rarr; 2024-02-01</strong></span>
+          <span class="lh-sep" aria-hidden="true">/</span>
+          <span>Build DAG: <strong id="meta-build-time">49,87 s</strong></span>
+          <span class="lh-sep" aria-hidden="true">/</span>
+          <span>Modelos SQL: <strong>7</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error banner (hidden by default) -->
+    <div id="lh-error" class="lh-error" hidden></div>
+
+    <!-- 2. Operational Telemetry Strip -->
+    <section class="section lh-telemetry-section" aria-label="Telemetria operacional do lakehouse">
+      <div class="rule-grid lh-rule-grid">
+        <div class="metric-cell">
+          <span class="metric-label">Bronze Ingerido</span>
+          <span class="metric-value" id="kpi-bronze">2.964.624</span>
+          <span class="metric-note">stg_yellow_trips &middot; SHA-256</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Silver Válidas</span>
+          <span class="metric-value lh-val-ok" id="kpi-silver">2.834.952</span>
+          <span class="metric-note" id="kpi-silver-note">95,63% &middot; int_valid_trips</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Quarentena</span>
+          <span class="metric-value lh-val-warn" id="kpi-quarantine">129.672</span>
+          <span class="metric-note" id="kpi-quarantine-note">4,37% &middot; diff = 0 exato</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Contratos YAML</span>
+          <span class="metric-value lh-val-ok" id="kpi-contracts">31 / 31</span>
+          <span class="metric-note">PASS &middot; 0 falhas em 6 dimensões</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Receita Gold</span>
+          <span class="metric-value lh-val-gold" id="kpi-revenue">$76,39M</span>
+          <span class="metric-note" id="kpi-revenue-note">31 dias &middot; mart_daily_kpis</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Row Conservation & Quarantine Diagnostics (2-column grid) -->
+    <section class="section" aria-labelledby="sec-conservation-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CONSERVAÇÃO DE DADOS &amp; LINHAGEM DAG</p>
+          <h2 id="sec-conservation-title">Particionamento Silver, Quarentena e Contratos YAML</h2>
+        </div>
+        <p class="lh-section-note">
+          Nenhuma linha é descartada silenciosamente: todo registro rejeitado em Silver é roteado para
+          <code>int_quarantine_trips</code> com motivo explícito, garantindo <code>Bronze = Válidas + Quarentena</code>.
+        </p>
+      </div>
+
+      <div class="grid-2 lh-diag-grid">
+        <!-- Left column: Row Conservation + Quarantine Horizontal Bar Chart -->
+        <div class="panel lh-panel">
+          <div class="lh-panel-head">
+            <div>
+              <h3 class="lh-panel-title">Conservação Exata &amp; Motivos de Rejeição</h3>
+              <p class="lh-panel-sub">Equação contábil Bronze &rarr; Silver + distribuição das 5 causas de quarentena</p>
+            </div>
+            <span class="pill pill-ok" id="conservation-badge">DIFF = 0 &middot; CONSERVED</span>
+          </div>
+
+          <!-- Conservation equation visual -->
+          <div class="lh-conservation-box">
+            <div class="lh-eq-row">
+              <div class="lh-eq-item">
+                <span class="lh-eq-label">Bronze</span>
+                <span class="lh-eq-val" id="eq-bronze">2.964.624</span>
+              </div>
+              <span class="lh-eq-op" aria-hidden="true">=</span>
+              <div class="lh-eq-item">
+                <span class="lh-eq-label lh-text-ok">Silver Válidas</span>
+                <span class="lh-eq-val lh-text-ok" id="eq-valid">2.834.952</span>
+              </div>
+              <span class="lh-eq-op" aria-hidden="true">+</span>
+              <div class="lh-eq-item">
+                <span class="lh-eq-label lh-text-warn">Quarentena</span>
+                <span class="lh-eq-val lh-text-warn" id="eq-quarantine">129.672</span>
+              </div>
+            </div>
+            <div class="lh-split-bar" role="img" aria-label="Proporção de 95,63% válidas contra 4,37% em quarentena">
+              <div class="lh-split-valid" id="bar-valid-share" style="width: 95.63%;"></div>
+              <div class="lh-split-quarantine" id="bar-quarantine-share" style="width: 4.37%;"></div>
+            </div>
+            <div class="lh-split-legend">
+              <span><i class="lh-dot lh-dot-ok"></i> Válidas: <strong id="leg-valid-pct">95,63%</strong></span>
+              <span><i class="lh-dot lh-dot-warn"></i> Quarentena: <strong id="leg-quarantine-pct">4,37%</strong></span>
+              <span class="lh-split-diff">Resíduo: <strong id="leg-diff">0 linhas</strong></span>
+            </div>
+          </div>
+
+          <div class="lh-subhead">
+            <span>Distribuição de <code>rejection_reason</code> (129.672 registros)</span>
+          </div>
+          <div id="chart-quarantine" class="chart-box lh-chart-quarantine"></div>
+        </div>
+
+        <!-- Right column: Medallion DAG Lineage Table + 31/31 Contract Summary -->
+        <div class="panel lh-panel">
+          <div class="lh-panel-head">
+            <div>
+              <h3 class="lh-panel-title">Linhagem Medallion DAG &amp; Tempos de Build</h3>
+              <p class="lh-panel-sub">7 modelos SQL executados em ordem topológica (<span id="dag-total-sec">49,87 s</span>)</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Filtrar camada do DAG">
+              <button type="button" class="seg-btn is-active" data-layer="all">Todas</button>
+              <button type="button" class="seg-btn" data-layer="bronze">Bronze</button>
+              <button type="button" class="seg-btn" data-layer="silver">Silver</button>
+              <button type="button" class="seg-btn" data-layer="gold">Gold</button>
+            </div>
+          </div>
+
+          <div class="lh-table-wrap">
+            <table class="data-table lh-dag-table">
+              <thead>
+                <tr>
+                  <th>Modelo SQL</th>
+                  <th>Camada</th>
+                  <th class="num">Linhas</th>
+                  <th class="num">Tempo</th>
+                </tr>
+              </thead>
+              <tbody id="lineage-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="lh-contracts-block">
+            <div class="lh-contracts-head">
+              <span class="lh-contracts-title">Suite de Contratos YAML (<code>nyc_tlc_lakehouse_quality_contract</code>)</span>
+              <span class="pill pill-ok" id="contracts-summary-pill">31 / 31 PASS</span>
+            </div>
+            <div class="lh-contracts-grid" id="contracts-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Gold Daily Revenue & Anomaly Monitor -->
+    <section class="section" aria-labelledby="sec-daily-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">MONITORAMENTO GOLD &middot; MART_DAILY_KPIS</p>
+          <h2 id="sec-daily-title">Receita Diária e Detecção Estatística de Anomalias</h2>
+        </div>
+        <div class="lh-daily-controls">
+          <div class="segmented" role="group" aria-label="Alternar métrica diária">
+            <button type="button" class="seg-btn is-active" id="btn-metric-revenue" data-metric="revenue">Receita Diária ($)</button>
+            <button type="button" class="seg-btn" id="btn-metric-trips" data-metric="trips">Volume de Corridas</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel lh-panel">
+        <div class="lh-daily-meta">
+          <div class="lh-daily-stat">
+            <span class="lh-daily-stat-label">Total Jan/2024</span>
+            <span class="lh-daily-stat-val" id="daily-total-val">$76.385.224,37</span>
+          </div>
+          <div class="lh-daily-stat">
+            <span class="lh-daily-stat-label">Média Diária</span>
+            <span class="lh-daily-stat-val" id="daily-avg-val">$2.464.039,50</span>
+          </div>
+          <div class="lh-daily-stat">
+            <span class="lh-daily-stat-label">Pico Diário</span>
+            <span class="lh-daily-stat-val" id="daily-peak-val">2024-01-25 ($2,90M)</span>
+          </div>
+          <div class="lh-daily-stat">
+            <span class="lh-daily-stat-label">Anomalias (|z| &ge; 2)</span>
+            <span class="lh-daily-stat-val lh-text-warn" id="daily-anomalies-val">2 dias sinalizados</span>
+          </div>
+        </div>
+
+        <div id="chart-daily-kpis" class="chart-box lh-chart-daily"></div>
+
+        <div class="lh-anomaly-strip" id="anomaly-strip"></div>
+      </div>
+    </section>
+
+    <!-- 5. Engine Micro-Benchmark: Polars LazyFrame vs. DuckDB SQL -->
+    <section class="section" aria-labelledby="sec-bench-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">MICRO-BENCHMARK DE ENGINES &middot; 2,83M LINHAS SILVER</p>
+          <h2 id="sec-bench-title">Polars LazyFrame vs. DuckDB SQL</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Alternar métrica do benchmark">
+          <button type="button" class="seg-btn is-active" id="btn-bench-latency" data-bench="latency">Latência Média (ms)</button>
+          <button type="button" class="seg-btn" id="btn-bench-throughput" data-bench="throughput">Throughput (M linhas/s)</button>
+        </div>
+      </div>
+
+      <div class="grid-2 lh-bench-grid">
+        <!-- Left: Plotly Benchmark Chart + Per-Run Table -->
+        <div class="panel lh-panel">
+          <div class="lh-panel-head">
+            <div>
+              <h3 class="lh-panel-title" id="bench-chart-title">Latência Média em 3 Execuções (menor é melhor)</h3>
+              <p class="lh-panel-sub">Agregação sobre 2.834.952 linhas reais com paridade exata de saída</p>
+            </div>
+            <span class="pill lh-pill-polars" id="bench-speedup-pill">POLARS 3,27&times;</span>
+          </div>
+
+          <div id="chart-benchmark" class="chart-box lh-chart-bench"></div>
+
+          <div class="lh-table-wrap lh-bench-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Engine</th>
+                  <th class="num">Média (ms)</th>
+                  <th class="num">Min / Max (ms)</th>
+                  <th class="num">Throughput</th>
+                  <th class="num">Grupos</th>
+                </tr>
+              </thead>
+              <tbody id="bench-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Query Spec, Parity Proof & Honest Trade-off Note -->
+        <div class="panel lh-panel lh-bench-notes">
+          <div class="lh-panel-head">
+            <div>
+              <h3 class="lh-panel-title">Especificação da Query &amp; Paridade</h3>
+              <p class="lh-panel-sub">Workload analítico idêntico nos dois motores</p>
+            </div>
+            <span class="pill pill-ok" id="bench-parity-pill">PARIDADE 227/227 OK</span>
+          </div>
+
+          <div class="lh-code-block">
+            <div class="lh-code-label">WORKLOAD BENCHMARKED</div>
+            <pre><code id="bench-query-code">GROUP BY (pickup_borough, pickup_hour, is_weekend):
+  COUNT(*)                  AS trip_count,
+  SUM(total_amount)         AS total_revenue,
+  AVG(tip_pct)              AS avg_tip_pct,
+  P90(trip_duration_min)    AS p90_duration_min</code></pre>
+          </div>
+
+          <div class="lh-parity-strip">
+            <div class="lh-parity-item">
+              <span class="lh-parity-label">Linhas Verificadas</span>
+              <span class="lh-parity-val" id="bench-rows-checked">2.834.952</span>
+            </div>
+            <div class="lh-parity-item">
+              <span class="lh-parity-label">Grupos de Saída</span>
+              <span class="lh-parity-val" id="bench-groups">227</span>
+            </div>
+            <div class="lh-parity-item">
+              <span class="lh-parity-label">Execuções</span>
+              <span class="lh-parity-val" id="bench-runs">3 runs / engine</span>
+            </div>
+          </div>
+
+          <div class="callout lh-tradeoff-callout">
+            <h4>Trade-off honesto de arquitetura</h4>
+            <p>
+              <strong>Quando Polars vence:</strong> o motor vetorizado em Rust sobre Arrow executou a agregação em
+              <strong>398,90 ms</strong> médios (<strong>7,11M linhas/s</strong>, <strong>3,27&times;</strong> mais rápido que o
+              DuckDB nesta média) com menor variância entre runs (275&ndash;587 ms). Para transformações batch em memória e
+              pipelines Python/Parquet, Polars oferece latência e ergonomia superiores.
+            </p>
+            <p>
+              <strong>Quando DuckDB vence:</strong> o DuckDB atingiu <strong>326,58 ms</strong> no melhor run (competitivo em
+              aquecimento), mas sofreu variância de I/O em disco até 2.418,84 ms. Ainda assim, DuckDB é a escolha estrutural
+              para o Lakehouse Medallion por entregar <strong>SQL declarativo padronizado</strong>, persistência transacional
+              em arquivo único (<code>.duckdb</code>), <code>ANTI JOIN</code> multi-tabela para quarentena exata, spill
+              out-of-core quando o dataset excede RAM e contratos de qualidade auditáveis em SQL puro.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../shared/chart-kit.js" defer></script>
+  <script src="./lakehouse.js" defer></script>
+</body>
+</html>
