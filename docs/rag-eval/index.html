@@ -1,210 +1,178 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>04 · Busca Híbrida &amp; Avaliação Rigorosa de RAG — Andrew Gama</title>
-  <meta name="description" content="Relatório técnico de Information Retrieval e RAG: BM25, embeddings densos, fusão RRF, reranking, groundedness e abstenção OOD sobre 120 papers reais do arXiv.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <link rel="stylesheet" href="../shared/design-system.css">
-  <link rel="stylesheet" href="./rag.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Eval: Pareto qualidade × latência e corpus arXiv — Andrew Gama</title>
+  <meta name="description" content="Benchmark determinístico de 4 pipelines RAG (BM25, Dense LSA-128d, Hybrid RRF e Rerank) sobre 120 papers reais do arXiv e 48 queries golden." />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/design-system.css" />
+  <link rel="stylesheet" href="./rag.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="../shared/chart-kit.js" defer></script>
+  <script src="./rag.js" defer></script>
 </head>
 <body>
-  <header id="site-nav"></header>
+  <header id="site-nav" class="site-nav"></header>
 
-  <main class="container rag-page">
-    <article class="paper-masthead">
-      <div class="masthead-top">
-        <span class="eyebrow">04 · NLP, INFORMATION RETRIEVAL &amp; RAG EVAL</span>
-        <a class="repo-link" href="https://github.com/GamaA185/ds-portfolio/tree/main/04-rag-eval-engine" target="_blank" rel="noopener noreferrer">04-rag-eval-engine ↗</a>
-      </div>
-      <h1 class="display-title">Busca Híbrida &amp; Avaliação Rigorosa de RAG</h1>
-      <p class="lede">
-        Sistema reproduzível de recuperação híbrida (BM25 + LSA-SVD 128d + Reciprocal Rank Fusion + reranking lexical-semântico) com síntese citável e política formal de abstenção fora de domínio, avaliado sobre um corpus científico real do arXiv armazenado em DuckDB.
+  <main class="page-main"><div class="container">
+    <div class="cal-rule" aria-hidden="true"></div>
+    <section class="page-head">
+      <h1 class="page-title">Avaliação RAG sem mascarar o benchmark</h1>
+      <p class="page-lead">
+        Quatro pipelines de recuperação medidos em 48 queries golden (36 respondíveis e 12 fora de domínio) sobre
+        120 papers reais do arXiv em DuckDB, expondo onde o BM25 satura e onde o reranker de fato recupera qualidade.
       </p>
-      <div class="meta-strip" id="rag-meta-strip">
-        <span class="meta-item"><strong id="meta-docs">120</strong> papers arXiv</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-item"><strong id="meta-chunks">389</strong> chunks DuckDB</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-item"><strong id="meta-queries">48</strong> queries golden (<span id="meta-split">36 respondíveis + 12 OOD</span>)</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-item">Zero API key (<code id="meta-backend">lsa-tfidf-svd128</code>)</span>
+    </section>
+    <div class="page-meta-row">
+      <div class="page-meta-items">
+        <span><strong>120</strong> papers arXiv</span>
+        <span><strong>389</strong> chunks DuckDB</span>
+        <span><strong>48</strong> queries golden</span>
+        <span>Embedder <code>lsa-tfidf-svd128</code></span>
       </div>
-    </article>
+      <a class="inline-link" href="https://github.com/GamaA185/ds-portfolio/tree/main/04-rag-eval-engine" target="_blank" rel="noopener noreferrer">Código 04-rag-eval-engine</a>
+    </div>
 
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">BENCHMARK DE RECUPERAÇÃO &amp; GROUNDING</span>
-          <h2>Comparativo de Estratégias e Fronteira Qualidade × Latência</h2>
+    <!-- Topo: Fronteira de Pareto + Crítica Metodológica Honesta -->
+    <section class="section" aria-labelledby="pareto-heading">
+      <div class="section-bar">
+        <h2 id="pareto-heading">Fronteira de Pareto: qualidade × latência</h2>
+        <p>Latência média de recuperação (ms) contra MRR@10 nos quatro pipelines.</p>
+      </div>
+
+      <div class="grid-asym">
+        <div class="sheet-box">
+          <h3>MRR@10 vs. latência de retrieval</h3>
+          <p class="sheet-sub">Quanto mais acima e à esquerda, melhor o equilíbrio entre ranking e custo.</p>
+          <div id="chart-pareto" class="chart-box"></div>
         </div>
-        <p class="section-desc">
-          Filtre as estratégias abaixo para inspecionar métricas de ranking (<code>Recall@1</code>, <code>Recall@5</code>, <code>MRR@10</code>, <code>NDCG@5</code>), acurácia de abstenção em consultas fora de domínio e custo computacional por consulta.
-        </p>
-      </div>
 
-      <div class="strategy-bar">
-        <span class="strategy-bar-label">Estratégias ativas:</span>
-        <div class="strategy-toggles" id="rag-strategy-toggles" role="group" aria-label="Filtrar estratégias de recuperação">
-          <button type="button" class="strat-toggle is-active" data-strategy="bm25_only">BM25 Only</button>
-          <button type="button" class="strat-toggle is-active" data-strategy="dense_only">Dense Only (LSA-128d)</button>
-          <button type="button" class="strat-toggle is-active" data-strategy="hybrid_rrf">Hybrid RRF (k=60)</button>
-          <button type="button" class="strat-toggle is-active" data-strategy="hybrid_rrf_rerank">Hybrid RRF + Rerank</button>
-        </div>
-      </div>
-
-      <div class="grid-2 rag-charts-grid">
-        <div class="panel rag-chart-panel">
-          <div class="panel-head">
-            <h3 class="panel-title">Métricas de Ranking &amp; Abstenção</h3>
-            <p class="panel-sub">Avaliação determinística no conjunto golden de 48 queries</p>
+        <aside class="critique-col" aria-label="Crítica metodológica">
+          <div class="note-rail">
+            <strong>Transparência metodológica:</strong> o <code>bm25_only</code> atinge
+            <strong>1,0000</strong> em <strong>0,21 ms</strong> porque as queries golden compartilham
+            terminologia técnica exata dos resumos (saturação lexical). O ganho real de arquitetura aparece ao
+            comparar o ruído do embedder <code>lsa-tfidf-svd128</code>: o <code>hybrid_rrf_rerank</code>
+            eleva o <code>MRR@10</code> de <strong>0,8588</strong> para <strong>0,9722</strong> sem perder
+            abstenção em consultas fora de domínio.
           </div>
-          <div class="chart-box rag-chart-box" id="rag-metrics-chart"></div>
-        </div>
 
-        <div class="panel rag-chart-panel">
-          <div class="panel-head">
-            <h3 class="panel-title">Fronteira de Pareto: Qualidade vs. Latência</h3>
-            <p class="panel-sub">Latência média de recuperação (ms) vs. MRR@10 (0,21 ms a 43,16 ms)</p>
+          <div class="sheet-box">
+            <h3>Parâmetros e fidelidade</h3>
+            <p class="sheet-sub">Validação extrativa determinística com testes de alucinação injetada.</p>
+            <ul class="kv-list" id="rag-kv">
+              <li><span>BM25 (k₁ / b)</span><strong>1,5 / 0,75</strong></li>
+              <li><span>Fusão RRF / Rerank pool</span><strong>k = 60 / 20</strong></li>
+              <li><span>Limiar de abstenção</span><strong>0,50</strong></li>
+              <li><span>Faithfulness (injetadas)</span><strong>1,0000</strong></li>
+              <li><span>Cites gold (Rerank)</span><strong>1,0000</strong></li>
+            </ul>
           </div>
-          <div class="chart-box rag-chart-box" id="rag-pareto-chart"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Meio: Tabela Completa + Gráfico Agrupado -->
+    <section class="section" aria-labelledby="bench-heading">
+      <div class="section-bar">
+        <h2 id="bench-heading">Comparativo de estratégias de recuperação</h2>
+        <div class="segmented" id="strategy-filter" role="group" aria-label="Filtrar estratégia">
+          <button type="button" class="seg-btn is-active" data-strategy="all">Todas</button>
+          <button type="button" class="seg-btn" data-strategy="bm25_only">BM25</button>
+          <button type="button" class="seg-btn" data-strategy="dense_only">Dense LSA</button>
+          <button type="button" class="seg-btn" data-strategy="hybrid_rrf">Hybrid RRF</button>
+          <button type="button" class="seg-btn" data-strategy="hybrid_rrf_rerank">Hybrid + Rerank</button>
         </div>
       </div>
 
-      <div class="panel rag-table-panel">
-        <div class="panel-head">
-          <h3 class="panel-title">Tabela Completa do Benchmark</h3>
-          <p class="panel-sub">Todas as métricas exportadas de <code>04-rag-eval-engine</code>, incluindo citação do documento ouro e taxa de abstenção</p>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
+      <div class="bench-stack">
+        <div class="table-scroll">
+          <table class="ledger">
             <thead>
               <tr>
                 <th>Estratégia</th>
-                <th class="num">Recall@1</th>
-                <th class="num">Recall@5</th>
+                <th class="num col-hide-sm">Recall@1</th>
+                <th class="num col-hide-sm">Recall@5</th>
                 <th class="num">MRR@10</th>
-                <th class="num">NDCG@5</th>
-                <th class="num">Cites Gold</th>
-                <th class="num">Abstention</th>
-                <th class="num">Faithfulness</th>
-                <th class="num">Retr. (ms)</th>
-                <th class="num">E2E (ms)</th>
+                <th class="num col-hide-sm">NDCG@5</th>
+                <th class="num col-hide-sm">Abstention Acc.</th>
+                <th class="num">Retrieval (ms)</th>
+                <th class="num col-hide-md">E2E (ms)</th>
               </tr>
             </thead>
-            <tbody id="rag-benchmark-body"></tbody>
+            <tbody id="tbody-metrics">
+              <tr><td colspan="8">Carregando métricas...</td></tr>
+            </tbody>
           </table>
         </div>
-      </div>
-    </section>
 
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">TRANSPARÊNCIA EMPÍRICA &amp; METODOLOGIA</span>
-          <h2>Leitura Crítica dos Resultados e Arquitetura Pluggable</h2>
-        </div>
-      </div>
-
-      <div class="grid-2 rag-notes-grid">
-        <div class="panel note-card">
-          <span class="note-tag">01 · Saturação Lexical &amp; Recuperação via Reranker</span>
-          <h3>Por que BM25 atinge 1,0000 e onde o Reranker gera ganho real</h3>
-          <p id="rag-honest-note">
-            No benchmark com 48 queries (36 respondíveis + 12 OOD) sobre 120 papers reais do arXiv, o BM25 puro atinge 1,0000 (0,21 ms) porque as queries golden compartilham terminologia técnica exata dos resumos (saturação lexical). O ganho real de arquitetura aparece ao comparar dense_only (LSA-128d, Recall@1 0,6944) e hybrid_rrf (0,7778) contra hybrid_rrf_rerank (Recall@1 0,9444, Recall@5 1,0000, MRR@10 0,9722, Abstention Acc. 1,0000), comprovando que o reranker recupera o ruído da fusão densa sem comprometer abstenção.
-          </p>
-          <div class="config-strip" id="rag-config-strip">
-            <span>BM25: k1=1,5 · b=0,75</span>
-            <span>RRF: k=60</span>
-            <span>Rerank pool: 20</span>
-            <span>Abstain threshold: 0,50</span>
-          </div>
-        </div>
-
-        <div class="panel note-card">
-          <span class="note-tag">02 · Groundedness Auditável &amp; Interfaces Modulares</span>
-          <h3>Validação de faithfulness = 1,00 e extensibilidade para produção</h3>
-          <p>
-            O sintetizador extrativo determinístico garante <code>faithfulness = 1,0000</code> e <code>citation_precision = 1,0000</code> por construção, pois cada sentença emitida é vinculada diretamente a um chunk recuperado <code>[arxiv_id#cN]</code>. Para provar que o avaliador não é condescendente, a suíte de testes unitários injeta alucinações sintéticas e verifica que o detector de groundedness penaliza alegações sem suporte.
-          </p>
-          <p>
-            A arquitetura isola contratos abstratos para <code>FastEmbedEmbedder</code> (embeddings neurais locais via ONNX) e <code>LLMSynthesizer</code> (geração com citações obrigatórias), permitindo trocar o backend sem alterar indexação DuckDB, fusão RRF ou o harness de avaliação.
-          </p>
+        <div class="sheet-box">
+          <h3>Métricas de ranking e abstenção por pipeline</h3>
+          <p class="sheet-sub">Escala de 0 a 1 nas 48 queries do conjunto golden.</p>
+          <div id="chart-metrics" class="chart-box"></div>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">CORPUS CIENTÍFICO &amp; CONTRATO DE API</span>
-          <h2>Explorador de Papers arXiv e Contrato FastAPI <code>POST /query</code></h2>
-        </div>
-        <p class="section-desc">
-          Pesquise nos papers reais exportados do corpus DuckDB ou inspecione o contrato HTTP de consulta com citações inline e metadados de abstenção.
-        </p>
+    <!-- Base: Corpus arXiv Pesquisável + Contrato FastAPI -->
+    <section class="section" aria-labelledby="corpus-heading">
+      <div class="section-bar">
+        <h2 id="corpus-heading">Corpus arXiv pesquisável e contrato FastAPI</h2>
+        <p>Amostra real dos papers indexados e formato determinístico de <code>POST /query</code>.</p>
       </div>
 
-      <div class="grid-2 rag-explorer-grid">
-        <div class="panel rag-explorer-panel">
-          <div class="explorer-toolbar">
-            <div class="search-wrap">
-              <label class="sr-only" for="rag-search">Buscar por título, autor ou arXiv ID</label>
-              <input class="search-input" type="search" id="rag-search" placeholder="Filtrar por título, autor, resumo ou arXiv ID...">
+      <div class="grid-asym">
+        <div class="sheet-box corpus-box">
+          <div class="corpus-toolbar">
+            <div class="control-row">
+              <div class="control-head"><label for="in-search">Buscar título, autor ou ID arXiv</label></div>
+              <input type="search" id="in-search" placeholder="Ex.: LLM, Bialek, 2612.376..." autocomplete="off" />
             </div>
-            <div class="cat-filters" id="rag-cat-filters" role="group" aria-label="Filtrar categoria arXiv">
-              <button type="button" class="cat-btn is-active" data-cat="ALL">Todas</button>
-              <button type="button" class="cat-btn" data-cat="cs.LG">cs.LG</button>
-              <button type="button" class="cat-btn" data-cat="cs.CL">cs.CL</button>
-              <button type="button" class="cat-btn" data-cat="stat.ML">stat.ML</button>
+            <div class="control-row">
+              <div class="control-head"><label for="sel-cat">Categoria</label></div>
+              <select id="sel-cat">
+                <option value="all">Todas</option>
+              </select>
             </div>
           </div>
 
-          <div class="explorer-meta">
-            <span id="rag-papers-count">Exibindo 12 de 12 papers da amostra exportada</span>
-            <span class="corpus-dist-note" id="rag-corpus-dist">Corpus completo: 48 cs.LG · 27 cs.CL · 10 cs.AI · 10 cs.CV · 2 stat.ML</span>
-          </div>
+          <p class="corpus-count" id="corpus-count">Exibindo 12 de 12 papers da amostra</p>
 
-          <div class="table-wrap">
-            <table class="data-table rag-papers-table">
+          <div class="table-scroll">
+            <table class="ledger corpus-table">
               <thead>
                 <tr>
-                  <th>arXiv ID</th>
-                  <th>Título &amp; Autores</th>
-                  <th>Cat.</th>
-                  <th>Data</th>
+                  <th>Paper</th>
+                  <th class="col-hide-sm">Categoria</th>
                   <th class="num">Chunks</th>
                 </tr>
               </thead>
-              <tbody id="rag-papers-body"></tbody>
+              <tbody id="tbody-corpus">
+                <tr><td colspan="3">Carregando corpus...</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
 
-        <div class="panel rag-contract-panel">
-          <div class="panel-head">
-            <h3 class="panel-title">Contrato FastAPI · <code>POST /query</code></h3>
-            <p class="panel-sub">Formato determinístico de requisição, resposta grounded e citações inline <code>[arxiv_id#cN]</code></p>
-          </div>
+        <aside class="sheet-box contract-box" aria-label="Contrato FastAPI POST /query">
+          <h3>Contrato FastAPI <code>POST /query</code></h3>
+          <p class="sheet-sub">Requisição e resposta extrativa com citações inline <code>[arxiv_id#cN]</code>.</p>
 
-          <div class="code-block-group">
-            <div class="code-label">Request JSON</div>
-            <pre class="code-pre"><code>{
+          <span class="code-caption">Request JSON</span>
+          <pre><code>{
   "question": "How does Nested-MoE handle diverse memory budgets?",
   "strategy": "hybrid_rrf_rerank",
   "top_k": 5,
   "abstain_threshold": 0.50
 }</code></pre>
-          </div>
 
-          <div class="code-block-group">
-            <div class="code-label">Response JSON (200 OK)</div>
-            <pre class="code-pre"><code>{
-  "answer": "Nested-MoE learns a model family across memory budgets from a single pretrained MoE checkpoint [2612.37744#c1]. Instead of training separate checkpoints per memory tier, it adapts active routed experts to fit serving constraints [2612.37744#c2].",
+          <span class="code-caption">Response JSON (200 OK)</span>
+          <pre><code>{
+  "answer": "Nested-MoE learns a model family across memory budgets from a single pretrained MoE checkpoint [2612.37744#c1].",
   "abstained": false,
   "strategy": "hybrid_rrf_rerank",
   "citations": [
@@ -212,11 +180,6 @@
       "chunk_id": "2612.37744#c1",
       "arxiv_id": "2612.37744",
       "score": 0.9142
-    },
-    {
-      "chunk_id": "2612.37744#c2",
-      "arxiv_id": "2612.37744",
-      "score": 0.8615
     }
   ],
   "latency_ms": {
@@ -224,19 +187,11 @@
     "e2e": 44.89
   }
 }</code></pre>
-          </div>
-
-          <div class="callout rag-contract-callout">
-            Consultas fora de domínio com score máximo abaixo de <code>0,50</code> retornam <code>"abstained": true</code> e lista de citações vazia, atingindo <strong>100%</strong> de <code>abstention_accuracy</code> sem falsas respostas no benchmark.
-          </div>
-        </div>
+        </aside>
       </div>
     </section>
-  </main>
+  </div></main>
 
-  <footer id="site-footer"></footer>
-
-  <script src="../shared/chart-kit.js"></script>
-  <script src="./rag.js"></script>
+  <footer id="site-footer" class="page-footer"></footer>
 </body>
 </html>

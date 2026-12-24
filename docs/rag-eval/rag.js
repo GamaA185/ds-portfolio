@@ -1,310 +1,224 @@
 (function () {
   'use strict';
 
-  const STRATEGY_META = {
-    bm25_only: {
-      label: 'BM25 Only',
-      short: 'BM25',
-      color: '#475569'
-    },
-    dense_only: {
-      label: 'Dense Only (LSA-128d)',
-      short: 'Dense',
-      color: '#B45309'
-    },
-    hybrid_rrf: {
-      label: 'Hybrid RRF (k=60)',
-      short: 'Hybrid RRF',
-      color: '#64748B'
-    },
-    hybrid_rrf_rerank: {
-      label: 'Hybrid RRF + Rerank',
-      short: 'Hybrid + Rerank',
-      color: '#9A4B16'
-    }
-  };
+  const K = window.PortfolioKit;
+  const $ = (id) => document.getElementById(id);
+  const PT = (v, d) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-  const STRATEGY_ORDER = ['bm25_only', 'dense_only', 'hybrid_rrf', 'hybrid_rrf_rerank'];
+  const STRATEGIES = [
+    { key: 'bm25_only', label: 'BM25 Only', sub: 'Léxico k₁=1,5 · b=0,75', color: '#111820', pos: 'middle right' },
+    { key: 'dense_only', label: 'Dense LSA-128d', sub: 'TF-IDF + SVD 128d', color: '#7C8A99', pos: 'bottom center' },
+    { key: 'hybrid_rrf', label: 'Hybrid RRF', sub: 'BM25 + Dense (k=60)', color: '#42505F', pos: 'top center' },
+    { key: 'hybrid_rrf_rerank', label: 'Hybrid + Rerank', sub: 'RRF + reranker pool 20', color: '#B91C1C', pos: 'middle left' },
+  ];
 
   let ragData = null;
-  let activeStrategies = new Set(STRATEGY_ORDER);
-  let selectedCategory = 'ALL';
-  let searchQuery = '';
+  let activeStrategy = 'all';
 
-  function fmtDec(v, decimals = 4) {
-    return Number(v).toFixed(decimals).replace('.', ',');
-  }
-
-  function escapeHtml(str) {
-    return String(str)
+  function esc(s) {
+    return String(s == null ? '' : s)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
 
-  function setText(id, text) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  }
-
-  function getActiveKeys() {
-    return STRATEGY_ORDER.filter((k) => activeStrategies.has(k));
-  }
-
-  function renderMetricsChart() {
-    const keys = getActiveKeys();
-    const metricDefs = [
-      { key: 'recall_at_1', label: 'Recall@1' },
-      { key: 'recall_at_5', label: 'Recall@5' },
-      { key: 'mrr_at_10', label: 'MRR@10' },
-      { key: 'ndcg_at_5', label: 'NDCG@5' },
-      { key: 'abstention_accuracy', label: 'Abstention Acc.' }
-    ];
-
-    const traces = keys.map((stratKey) => {
-      const m = ragData.metrics[stratKey];
-      const meta = STRATEGY_META[stratKey];
+  function renderPareto(metrics) {
+    const narrow = window.innerWidth <= 520;
+    const traces = STRATEGIES.map((st) => {
+      const m = metrics[st.key];
+      const pos = narrow && st.key === 'hybrid_rrf_rerank' ? 'bottom left' : st.pos;
       return {
-        x: metricDefs.map((d) => d.label),
-        y: metricDefs.map((d) => m[d.key]),
-        type: 'bar',
-        name: meta.short,
-        marker: { color: meta.color, opacity: stratKey === 'hybrid_rrf_rerank' ? 0.95 : 0.82 },
-        hovertemplate: `${meta.label}<br>%{x}: %{y:.4f}<extra></extra>`
+        x: [m.avg_latency_ms],
+        y: [m.mrr_at_10],
+        type: 'scatter',
+        mode: 'markers+text',
+        name: st.label,
+        text: [st.label],
+        textposition: pos,
+        textfont: { size: narrow ? 10 : 11.5, color: st.color },
+        marker: {
+          color: st.color,
+          size: st.key === 'hybrid_rrf_rerank' ? 13 : 10,
+          line: { color: '#FFFFFF', width: 1.5 },
+        },
+        hovertemplate:
+          st.label +
+          '<br>Retrieval: %{x:.2f} ms<br>MRR@10: %{y:.4f}<br>Recall@1: ' +
+          PT(m.recall_at_1, 4) +
+          '<extra></extra>',
       };
     });
 
-    const layout = {
-      barmode: 'group',
-      margin: { t: 28, r: 16, b: 46, l: 48 },
-      legend: { orientation: 'h', y: 1.15, x: 0 },
-      yaxis: {
-        title: { text: 'Score (0 – 1)', standoff: 8 },
-        range: [0.55, 1.04],
-        tickformat: '.2f'
-      },
-      xaxis: { showgrid: false }
-    };
-
-    window.PortfolioKit.renderPlot('rag-metrics-chart', traces, layout);
-  }
-
-  function renderParetoChart() {
-    const keys = getActiveKeys();
-    const points = keys.map((k) => ({
-      key: k,
-      label: STRATEGY_META[k].short,
-      full: STRATEGY_META[k].label,
-      color: STRATEGY_META[k].color,
-      latency: ragData.metrics[k].avg_latency_ms,
-      mrr: ragData.metrics[k].mrr_at_10,
-      recall1: ragData.metrics[k].recall_at_1
-    }));
-
-    const sorted = [...points].sort((a, b) => a.latency - b.latency);
-
-    const traces = [
-      {
-        x: sorted.map((p) => p.latency),
-        y: sorted.map((p) => p.mrr),
-        type: 'scatter',
-        mode: 'lines',
-        showlegend: false,
-        line: { color: '#CEC7B8', width: 1.5, dash: 'dot' },
-        hoverinfo: 'skip'
-      },
-      {
-        x: points.map((p) => p.latency),
-        y: points.map((p) => p.mrr),
-        text: points.map((p) => p.label),
-        textposition: points.map((p) => (p.key === 'bm25_only' ? 'bottom right' : 'top center')),
-        textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#18181B' },
-        type: 'scatter',
-        mode: 'markers+text',
-        showlegend: false,
-        marker: {
-          size: points.map((p) => (p.key === 'hybrid_rrf_rerank' ? 13 : 11)),
-          color: points.map((p) => p.color),
-          line: { color: '#FCFBF8', width: 2 }
-        },
-        customdata: points.map((p) => [p.full, p.recall1]),
-        hovertemplate: '%{customdata[0]}<br>Latência: %{x:.2f} ms<br>MRR@10: %{y:.4f}<br>Recall@1: %{customdata[1]:.4f}<extra></extra>'
-      }
-    ];
-
-    const layout = {
-      margin: { t: 24, r: 28, b: 46, l: 54 },
-      xaxis: {
-        title: { text: 'Latência média de recuperação (ms)', standoff: 10 },
-        range: [-2.5, 49],
-        zeroline: false
-      },
-      yaxis: {
-        title: { text: 'MRR@10', standoff: 8 },
-        range: [0.72, 1.04],
-        tickformat: '.2f'
-      }
-    };
-
-    window.PortfolioKit.renderPlot('rag-pareto-chart', traces, layout);
-  }
-
-  function renderBenchmarkTable() {
-    const keys = getActiveKeys();
-    const tbody = document.getElementById('rag-benchmark-body');
-    tbody.innerHTML = keys.map((k) => {
-      const m = ragData.metrics[k];
-      const highlight = k === 'hybrid_rrf_rerank' ? ' class="strat-row-highlight"' : '';
-      return `
-        <tr${highlight}>
-          <td class="strat-cell">${STRATEGY_META[k].label}</td>
-          <td class="num">${fmtDec(m.recall_at_1, 4)}</td>
-          <td class="num">${fmtDec(m.recall_at_5, 4)}</td>
-          <td class="num"><strong>${fmtDec(m.mrr_at_10, 4)}</strong></td>
-          <td class="num">${fmtDec(m.ndcg_at_5, 4)}</td>
-          <td class="num">${fmtDec(m.cites_gold_doc_rate, 4)}</td>
-          <td class="num">${fmtDec(m.abstention_accuracy, 4)}</td>
-          <td class="num">${fmtDec(m.faithfulness, 4)}</td>
-          <td class="num">${fmtDec(m.avg_latency_ms, 2)}</td>
-          <td class="num">${fmtDec(m.avg_e2e_latency_ms, 2)}</td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function renderBenchmarkViews() {
-    renderMetricsChart();
-    renderParetoChart();
-    renderBenchmarkTable();
-  }
-
-  function renderPapersTable() {
-    const papers = ragData.sample_papers || [];
-    const q = searchQuery.trim().toLowerCase();
-
-    const filtered = papers.filter((p) => {
-      const catMatch = selectedCategory === 'ALL' || p.primary_category === selectedCategory;
-      if (!catMatch) return false;
-      if (!q) return true;
-      const haystack = `${p.arxiv_id} ${p.title} ${p.authors} ${p.primary_category} ${p.summary_excerpt}`.toLowerCase();
-      return haystack.includes(q);
+    // Linha tracejada ligando a recuperação Dense -> RRF -> Rerank
+    const seq = ['dense_only', 'hybrid_rrf', 'hybrid_rrf_rerank'].map((k) => metrics[k]);
+    traces.unshift({
+      x: seq.map((m) => m.avg_latency_ms),
+      y: seq.map((m) => m.mrr_at_10),
+      type: 'scatter',
+      mode: 'lines',
+      name: 'Trajetória densa → rerank',
+      line: { color: '#C7D1DC', width: 1.5, dash: 'dot' },
+      hoverinfo: 'skip',
+      showlegend: false,
     });
 
-    setText(
-      'rag-papers-count',
-      `Exibindo ${filtered.length} de ${papers.length} papers da amostra exportada`
-    );
+    K.renderPlot('chart-pareto', traces, {
+      xaxis: { title: { text: 'Latência de retrieval (ms)' }, range: [-3, 52], zeroline: false },
+      yaxis: { title: { text: 'MRR@10' }, range: [0.71, 1.055], tickformat: '.2f' },
+      showlegend: false,
+      margin: { l: 54, r: 22, t: 16, b: 46 },
+      height: 330,
+    });
+  }
 
-    const tbody = document.getElementById('rag-papers-body');
-    if (filtered.length === 0) {
-      const catCountObj = (ragData.category_distribution || []).find((c) => c.category === selectedCategory);
-      const extraNote = selectedCategory !== 'ALL' && catCountObj
-        ? ` A categoria ${selectedCategory} possui ${catCountObj.count} papers no corpus completo de ${ragData.corpus.n_documents} documentos em DuckDB, mas nenhum compõe os ${papers.length} exemplares da amostra JSON.`
-        : '';
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="5" class="empty-cell">
-            Nenhum paper encontrado para o filtro atual.${escapeHtml(extraNote)}
-          </td>
-        </tr>
-      `;
+  function renderComparison() {
+    if (!ragData) return;
+    const metrics = ragData.metrics;
+    const list = activeStrategy === 'all' ? STRATEGIES : STRATEGIES.filter((s) => s.key === activeStrategy);
+
+    $('tbody-metrics').innerHTML = list.map((st) => {
+      const m = metrics[st.key];
+      const hi = st.key === 'hybrid_rrf_rerank' ? ' class="is-highlight"' : '';
+      return (
+        '<tr' + hi + '>' +
+          '<td><span class="strat-name">' + esc(st.label) + '</span><span class="strat-sub">' + esc(st.sub) + '</span></td>' +
+          '<td class="num col-hide-sm' + (m.recall_at_1 >= 0.94 ? ' is-best' : '') + '">' + PT(m.recall_at_1, 4) + '</td>' +
+          '<td class="num col-hide-sm">' + PT(m.recall_at_5, 4) + '</td>' +
+          '<td class="num' + (m.mrr_at_10 >= 0.97 ? ' is-best' : '') + '">' + PT(m.mrr_at_10, 4) + '</td>' +
+          '<td class="num col-hide-sm">' + PT(m.ndcg_at_5, 4) + '</td>' +
+          '<td class="num col-hide-sm">' + PT(m.abstention_accuracy, 4) + '</td>' +
+          '<td class="num">' + PT(m.avg_latency_ms, 2) + '</td>' +
+          '<td class="num col-hide-md">' + PT(m.avg_e2e_latency_ms, 2) + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    const narrow = window.innerWidth < 540;
+    const metricKeys = narrow
+      ? [
+          ['recall_at_1', 'R@1'],
+          ['recall_at_5', 'R@5'],
+          ['mrr_at_10', 'MRR@10'],
+          ['ndcg_at_5', 'NDCG@5'],
+          ['abstention_accuracy', 'Abst.'],
+        ]
+      : [
+          ['recall_at_1', 'Recall@1'],
+          ['recall_at_5', 'Recall@5'],
+          ['mrr_at_10', 'MRR@10'],
+          ['ndcg_at_5', 'NDCG@5'],
+          ['abstention_accuracy', 'Abstention Acc.'],
+        ];
+
+    const traces = list.map((st) => {
+      const m = metrics[st.key];
+      return {
+        x: metricKeys.map((k) => k[1]),
+        y: metricKeys.map((k) => m[k[0]]),
+        type: 'bar',
+        name: st.label,
+        marker: { color: st.color },
+        hovertemplate: st.label + '<br>%{x}: %{y:.4f}<extra></extra>',
+      };
+    });
+
+    K.renderPlot('chart-metrics', traces, {
+      barmode: 'group',
+      yaxis: { title: { text: 'Score (0 a 1)' }, range: [0, 1.08], tickformat: '.2f' },
+      legend: { orientation: 'h', x: 0, y: narrow ? 1.24 : 1.15, yanchor: 'bottom' },
+      margin: { l: narrow ? 46 : 50, r: 12, t: narrow ? 72 : 34, b: 42 },
+      height: narrow ? 340 : 310,
+    });
+  }
+
+  function populateCategories(papers) {
+    const sel = $('sel-cat');
+    const present = new Set(papers.map((p) => p.primary_category));
+    const priority = ['cs.LG', 'cs.CL', 'stat.ML'];
+    const ordered = [
+      ...priority.filter((c) => present.has(c)),
+      ...Array.from(present).filter((c) => !priority.includes(c)).sort(),
+    ];
+    sel.innerHTML = '<option value="all">Todas</option>' +
+      ordered.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  }
+
+  function renderCorpus() {
+    if (!ragData) return;
+    const papers = ragData.sample_papers || [];
+    const q = ($('in-search').value || '').trim().toLowerCase();
+    const cat = $('sel-cat').value;
+
+    const filtered = papers.filter((p) => {
+      if (cat !== 'all' && p.primary_category !== cat) return false;
+      if (!q) return true;
+      const hay = (p.title + ' ' + p.authors + ' ' + p.arxiv_id + ' ' + p.primary_category).toLowerCase();
+      return hay.includes(q);
+    });
+
+    $('corpus-count').textContent = 'Exibindo ' + filtered.length + ' de ' + papers.length + ' papers da amostra';
+
+    if (!filtered.length) {
+      $('tbody-corpus').innerHTML = '<tr><td colspan="3">Nenhum paper encontrado para este filtro.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = filtered.map((p) => `
-      <tr>
-        <td>
-          <a class="arxiv-link" href="https://arxiv.org/abs/${encodeURIComponent(p.arxiv_id)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.arxiv_id)} ↗</a>
-        </td>
-        <td>
-          <div class="paper-title">${escapeHtml(p.title)}</div>
-          <div class="paper-authors">${escapeHtml(p.authors)}</div>
-        </td>
-        <td><span class="cat-badge">${escapeHtml(p.primary_category)}</span></td>
-        <td class="num">${escapeHtml(p.published)}</td>
-        <td class="num">${p.n_chunks}</td>
-      </tr>
-    `).join('');
+    $('tbody-corpus').innerHTML = filtered.map((p) =>
+      '<tr>' +
+        '<td>' +
+          '<span class="paper-title">' + esc(p.title) + '</span>' +
+          '<span class="paper-meta"><span class="paper-id">' + esc(p.arxiv_id) + '</span> · ' + esc(p.authors) + '</span>' +
+        '</td>' +
+        '<td class="col-hide-sm"><span class="cat-pill">' + esc(p.primary_category) + '</span></td>' +
+        '<td class="num">' + K.fmt.int(p.n_chunks) + '</td>' +
+      '</tr>'
+    ).join('');
   }
 
-  function bindEvents() {
-    document.querySelectorAll('#rag-strategy-toggles .strat-toggle').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.strategy;
-        if (activeStrategies.has(key)) {
-          if (activeStrategies.size === 1) return;
-          activeStrategies.delete(key);
-          btn.classList.remove('is-active');
-        } else {
-          activeStrategies.add(key);
-          btn.classList.add('is-active');
+  function init() {
+    K.renderNav('rag', '..');
+    K.renderFooter('..', { href: '../ab-testing/', label: 'A/B Lab' }, { href: '../lakehouse/', label: 'Lakehouse' });
+
+    $('strategy-filter').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-strategy]');
+      if (!btn) return;
+      activeStrategy = btn.dataset.strategy;
+      $('strategy-filter').querySelectorAll('.seg-btn').forEach((b) =>
+        b.classList.toggle('is-active', b.dataset.strategy === activeStrategy)
+      );
+      renderComparison();
+    });
+
+    $('in-search').addEventListener('input', renderCorpus);
+    $('sel-cat').addEventListener('change', renderCorpus);
+
+    K.loadData('../data/portfolio_data.json').then((data) => {
+      ragData = data.rag;
+      populateCategories(ragData.sample_papers || []);
+      renderPareto(ragData.metrics);
+      renderComparison();
+      renderCorpus();
+    }).catch((err) => {
+      $('tbody-metrics').innerHTML = '<tr><td colspan="8">' + esc(err.message) + '</td></tr>';
+      $('tbody-corpus').innerHTML = '<tr><td colspan="3">' + esc(err.message) + '</td></tr>';
+    });
+
+    let t;
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (ragData) {
+          renderPareto(ragData.metrics);
+          renderComparison();
         }
-        renderBenchmarkViews();
-      });
-    });
-
-    document.querySelectorAll('#rag-cat-filters .cat-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedCategory = btn.dataset.cat;
-        document.querySelectorAll('#rag-cat-filters .cat-btn').forEach((b) => {
-          b.classList.toggle('is-active', b.dataset.cat === selectedCategory);
-        });
-        renderPapersTable();
-      });
-    });
-
-    document.getElementById('rag-search').addEventListener('input', (ev) => {
-      searchQuery = ev.target.value || '';
-      renderPapersTable();
+      }, 200);
     });
   }
 
-  async function init() {
-    window.PortfolioKit.renderNav('rag', '..');
-    window.PortfolioKit.renderFooter(
-      '..',
-      { label: '03 A/B Lab', href: '../ab-testing/' },
-      { label: '05 Lakehouse', href: '../lakehouse/' }
-    );
-
-    bindEvents();
-
-    const data = await window.PortfolioKit.loadData('../data/portfolio_data.json');
-    ragData = data.rag;
-
-    setText('meta-docs', String(ragData.corpus.n_documents));
-    setText('meta-chunks', String(ragData.corpus.n_chunks));
-    setText('meta-queries', String(ragData.golden.n_queries));
-    setText('meta-split', `${ragData.golden.n_answerable} respondíveis + ${ragData.golden.n_unanswerable} OOD`);
-    setText('meta-backend', ragData.embedder_backend);
-
-    if (ragData.honest_note) {
-      setText('rag-honest-note', ragData.honest_note);
-    }
-
-    const cfg = ragData.config;
-    const cfgStrip = document.getElementById('rag-config-strip');
-    if (cfgStrip && cfg) {
-      cfgStrip.innerHTML = [
-        `<span>BM25: k1=${fmtDec(cfg.bm25.k1, 1)} · b=${fmtDec(cfg.bm25.b, 2)}</span>`,
-        `<span>RRF: k=${cfg.rrf_k}</span>`,
-        `<span>Rerank pool: ${cfg.rerank_pool}</span>`,
-        `<span>Abstain threshold: ${fmtDec(cfg.abstain_threshold, 2)}</span>`
-      ].join('');
-    }
-
-    const topCats = (ragData.category_distribution || [])
-      .filter((c) => ['cs.LG', 'cs.CL', 'cs.AI', 'cs.CV', 'stat.ML'].includes(c.category))
-      .map((c) => `${c.count} ${c.category}`)
-      .join(' · ');
-    if (topCats) {
-      setText('rag-corpus-dist', `Corpus completo (${ragData.corpus.n_documents}): ${topCats}`);
-    }
-
-    renderBenchmarkViews();
-    renderPapersTable();
+  function boot() {
+    if (!window.PortfolioKit || typeof Plotly === 'undefined') return setTimeout(boot, 40);
+    init();
   }
-
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

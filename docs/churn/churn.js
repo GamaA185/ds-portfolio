@@ -19,6 +19,21 @@
     'internet_service_Fiber optic': 'Internet Fibra Óptica'
   };
 
+  const FEATURE_LABELS_SHORT = {
+    is_month_to_month: 'Contrato mensal',
+    tenure: 'Tempo de casa',
+    'contract_Two year': 'Contrato bienal',
+    avg_historical_monthly: 'Fatura média hist.',
+    monthly_charges: 'Fatura mensal',
+    monthly_charge_delta: 'Delta da fatura',
+    online_security_No: 'Sem seg. online',
+    total_charges: 'Receita total',
+    'contract_Month-to-month': 'Dummy mensal',
+    has_fiber_no_support: 'Fibra sem suporte',
+    is_electronic_check: 'Electronic Check',
+    'internet_service_Fiber optic': 'Fibra óptica'
+  };
+
   const state = {
     data: null,
     activeModel: 'logreg_baseline',
@@ -247,12 +262,12 @@
     // Update KPI strip
     const evEl = byId('kpi-ev-profit');
     evEl.textContent = formatUsd(result.ev.profit);
-    evEl.className = 'metric-value ' + (result.ev.profit >= 0 ? 'is-positive' : 'is-negative');
+    evEl.className = 'kpi-val ' + (result.ev.profit >= 0 ? 'is-positive' : 'is-accent');
     byId('kpi-ev-sub').textContent = 'Custo realizado: ' + formatUsd(result.ev.cost);
 
     const gainEl = byId('kpi-gain');
     gainEl.textContent = formatSignedUsd(result.gainVsNaive);
-    gainEl.className = 'metric-value ' + (result.gainVsNaive >= 0 ? 'is-positive' : 'is-negative');
+    gainEl.className = 'kpi-val ' + (result.gainVsNaive >= 0 ? 'is-positive' : 'is-accent');
     byId('kpi-gain-sub').textContent = 'Corte 0,50 gera ' + formatUsd(result.naive.profit);
 
     byId('kpi-targeted').textContent = formatInt(result.ev.count);
@@ -261,7 +276,7 @@
 
     const roiEl = byId('kpi-roi');
     roiEl.textContent = formatPct(result.ev.roiPct, 1);
-    roiEl.className = 'metric-value ' + (result.ev.roiPct >= 0 ? 'is-positive' : 'is-negative');
+    roiEl.className = 'kpi-val ' + (result.ev.roiPct >= 0 ? 'is-positive' : 'is-accent');
     byId('kpi-roi-sub').textContent = 'Retorno sobre desembolso efetivo';
 
     byId('badge-active-model').textContent = getModelDisplayName(state.activeModel);
@@ -271,17 +286,20 @@
   }
 
   function renderPoliciesChart(result) {
-    const labels = [
-      'Corte Ingênuo (p ≥ 0,50)',
-      'Threshold Ótimo (p ≥ ' + result.uniform.threshold.toFixed(2).replace('.', ',') + ')',
-      'Lucro Esperado (E[Π] > 0)'
-    ];
+    const isNarrow = window.innerWidth < 540;
+    const labels = isNarrow
+      ? ['Corte<br>0,50', 'Threshold<br>Ótimo', 'E[Π] > 0']
+      : [
+          'Corte Ingênuo<br>(p ≥ 0,50)',
+          'Threshold Ótimo<br>(p ≥ ' + result.uniform.threshold.toFixed(2).replace('.', ',') + ')',
+          'Lucro Esperado<br>(E[Π] > 0)'
+        ];
     const values = [
       Number(result.naive.profit.toFixed(2)),
       Number(result.uniform.profit.toFixed(2)),
       Number(result.ev.profit.toFixed(2))
     ];
-    const colors = ['#9CA3AF', '#5B7C6B', '#0F5132'];
+    const colors = ['#9BAAB9', '#5B7C6B', '#0F5132'];
     const counts = [result.naive.count, result.uniform.count, result.ev.count];
 
     const trace = {
@@ -297,9 +315,9 @@
       }),
       textposition: 'outside',
       textfont: {
-        family: 'JetBrains Mono, monospace',
-        size: 12,
-        color: '#141413'
+        family: 'IBM Plex Sans, sans-serif',
+        size: isNarrow ? 11 : 12,
+        color: '#111820'
       },
       customdata: counts,
       hovertemplate:
@@ -308,20 +326,23 @@
 
     const maxVal = Math.max.apply(null, values.concat([1000]));
     const minVal = Math.min.apply(null, values.concat([0]));
-    const padTop = Math.max(maxVal * 0.18, 2500);
+    const padTop = Math.max(maxVal * 0.2, 2800);
     const padBottom = minVal < 0 ? minVal * 1.18 : 0;
 
     window.PortfolioKit.renderPlot('chart-policies', [trace], {
-      margin: { t: 28, r: 20, b: 44, l: 68 },
+      margin: isNarrow
+        ? { t: 26, r: 12, b: 48, l: 54 }
+        : { t: 28, r: 20, b: 50, l: 68 },
       yaxis: {
-        title: { text: 'Lucro líquido realizado ($)', font: { size: 11 } },
+        title: { text: isNarrow ? 'Lucro ($)' : 'Lucro líquido realizado ($)', font: { size: 11 } },
         tickprefix: '$',
         range: [padBottom, maxVal + padTop],
         zeroline: true,
-        zerolinecolor: '#CCC7BC'
+        zerolinecolor: '#C7D1DC'
       },
       xaxis: {
-        showgrid: false
+        showgrid: false,
+        tickangle: 0
       },
       showlegend: false,
       bargap: 0.42
@@ -329,12 +350,13 @@
   }
 
   function renderCumulativeChart(result) {
+    const isNarrow = window.innerWidth < 540;
     const c = result.curves;
     const traces = [
       {
         type: 'scatter',
         mode: 'lines',
-        name: 'Ranking por E[Lucro]',
+        name: isNarrow ? 'E[Lucro]' : 'Ranking por E[Lucro]',
         x: c.pctAxis,
         y: c.cumEvCurve,
         line: { color: '#0F5132', width: 2.6 },
@@ -343,7 +365,7 @@
       {
         type: 'scatter',
         mode: 'lines',
-        name: 'Ranking por P(Churn)',
+        name: isNarrow ? 'P(Churn)' : 'Ranking por P(Churn)',
         x: c.pctAxis,
         y: c.cumProbCurve,
         line: { color: '#6B7280', width: 2, dash: 'dash' },
@@ -359,47 +381,53 @@
         y0: 0,
         y1: 1,
         yref: 'paper',
-        line: { color: '#B44332', width: 1.4, dash: 'dot' }
+        line: { color: '#B91C1C', width: 1.4, dash: 'dot' }
       }
     ];
 
+    const anchorRight = isNarrow ? c.evCutoffPct > 42 : c.evCutoffPct > 72;
     const annotations = [
       {
         x: c.evCutoffPct,
-        y: 0.97,
+        y: isNarrow ? 0.94 : 0.97,
         yref: 'paper',
-        text: 'Corte E[Π]>0 (' + c.evCutoffPct.toFixed(1).replace('.', ',') + '%)',
+        text: (isNarrow ? 'E[Π]>0 (' : 'Corte E[Π]>0 (') + c.evCutoffPct.toFixed(1).replace('.', ',') + '%)',
         showarrow: false,
-        xanchor: c.evCutoffPct > 72 ? 'right' : 'left',
-        xshift: c.evCutoffPct > 72 ? -8 : 8,
+        xanchor: anchorRight ? 'right' : 'left',
+        xshift: anchorRight ? -6 : 6,
         font: {
-          family: 'JetBrains Mono, monospace',
-          size: 11,
-          color: '#B44332'
+          family: 'IBM Plex Sans, sans-serif',
+          size: isNarrow ? 10 : 11,
+          color: '#B91C1C'
         },
-        bgcolor: 'rgba(255,255,255,0.88)',
+        bgcolor: 'rgba(255,255,255,0.9)',
         borderpad: 3
       }
     ];
 
     window.PortfolioKit.renderPlot('chart-cumulative', traces, {
-      margin: { t: 24, r: 20, b: 48, l: 68 },
+      margin: isNarrow
+        ? { t: 46, r: 12, b: 44, l: 54 }
+        : { t: 32, r: 20, b: 48, l: 68 },
       xaxis: {
-        title: { text: '% da base de clientes acionada (ordenada por prioridade)', font: { size: 11 } },
+        title: {
+          text: isNarrow ? '% da base acionada' : '% da base de clientes acionada (ordenada por prioridade)',
+          font: { size: 11 }
+        },
         ticksuffix: '%',
         range: [0, 100]
       },
       yaxis: {
-        title: { text: 'Lucro acumulado realizado ($)', font: { size: 11 } },
+        title: { text: isNarrow ? 'Lucro acum. ($)' : 'Lucro acumulado realizado ($)', font: { size: 11 } },
         tickprefix: '$',
         zeroline: true,
-        zerolinecolor: '#CCC7BC'
+        zerolinecolor: '#C7D1DC'
       },
       legend: {
         orientation: 'h',
-        y: 1.12,
+        y: isNarrow ? 1.2 : 1.14,
         x: 0,
-        font: { size: 11 }
+        font: { size: isNarrow ? 10 : 11 }
       },
       shapes: shapes,
       annotations: annotations
@@ -407,9 +435,11 @@
   }
 
   function renderShapChart(shapItems) {
+    const isNarrow = window.innerWidth < 540;
     const ordered = shapItems.slice().reverse();
+    const labelMap = isNarrow ? FEATURE_LABELS_SHORT : FEATURE_LABELS;
     const labels = ordered.map(function (item) {
-      return FEATURE_LABELS[item.feature] || item.feature;
+      return labelMap[item.feature] || item.feature;
     });
     const values = ordered.map(function (item) {
       return item.mean_abs_shap;
@@ -429,24 +459,31 @@
         return v.toFixed(3);
       }),
       textposition: 'outside',
+      cliponaxis: false,
       textfont: {
-        family: 'JetBrains Mono, monospace',
-        size: 11,
-        color: '#141413'
+        family: 'IBM Plex Sans, sans-serif',
+        size: isNarrow ? 10 : 11,
+        color: '#111820'
       },
       hovertemplate: '<b>%{y}</b><br>Mean |SHAP|: %{x:.4f}<extra></extra>'
     };
 
     const maxX = Math.max.apply(null, values);
     window.PortfolioKit.renderPlot('chart-shap', [trace], {
-      margin: { t: 16, r: 48, b: 42, l: 195 },
+      margin: isNarrow
+        ? { t: 12, r: 44, b: 42, l: 118 }
+        : { t: 16, r: 52, b: 44, l: 205 },
       xaxis: {
-        title: { text: 'Importância média absoluta (|SHAP|)', font: { size: 11 } },
-        range: [0, maxX * 1.18]
+        title: {
+          text: isNarrow ? '|SHAP| médio' : 'Importância média absoluta (|SHAP|)',
+          font: { size: 11 }
+        },
+        range: [0, maxX * (isNarrow ? 1.28 : 1.18)]
       },
       yaxis: {
         showgrid: false,
-        tickfont: { size: 11, family: 'Plus Jakarta Sans, sans-serif' }
+        ticksuffix: '  ',
+        tickfont: { size: isNarrow ? 10 : 11, family: 'IBM Plex Sans, sans-serif' }
       },
       showlegend: false,
       bargap: 0.28
@@ -483,8 +520,8 @@
         name: 'LightGBM Calibrado',
         x: lgbmBins.map(function (b) { return b.mean_predicted_prob; }),
         y: lgbmBins.map(function (b) { return b.fraction_of_positives; }),
-        line: { color: '#B44332', width: 2.2 },
-        marker: { size: 7, symbol: 'diamond', color: '#B44332' },
+        line: { color: '#B91C1C', width: 2.2 },
+        marker: { size: 7, symbol: 'diamond', color: '#B91C1C' },
         hovertemplate: 'LightGBM<br>Previsto: %{x:.3f}<br>Observado: %{y:.3f}<extra></extra>'
       }
     ];
@@ -531,11 +568,11 @@
           '<tr>' +
           '<td><span class="model-cell-name">' + row.name + '</span><span class="model-cell-sub">' + row.sub + '</span></td>' +
           '<td class="num">' + c.roc_auc.toFixed(4) + '</td>' +
-          '<td class="num">' + c.pr_auc.toFixed(4) + '</td>' +
-          '<td class="num">' + c.brier_score.toFixed(4) + '</td>' +
-          '<td class="num">' + c.log_loss.toFixed(4) + '</td>' +
+          '<td class="num col-minor">' + c.pr_auc.toFixed(4) + '</td>' +
+          '<td class="num col-minor">' + c.brier_score.toFixed(4) + '</td>' +
+          '<td class="num col-minor">' + c.log_loss.toFixed(4) + '</td>' +
           '<td class="num val-accent">' + formatUsd(p.expected_profit_policy.realized_profit) + '</td>' +
-          '<td class="num val-accent">' + formatSignedUsd(p.incremental_profit_vs_naive) + '</td>' +
+          '<td class="num val-accent col-minor">' + formatSignedUsd(p.incremental_profit_vs_naive) + '</td>' +
           '</tr>'
         );
       })
@@ -607,7 +644,7 @@
   async function init() {
     window.PortfolioKit.renderNav('churn', '..');
     window.PortfolioKit.renderFooter('..', null, {
-      label: '02 Monitor Macro & IPCA',
+      label: 'Monitor Macro & IPCA',
       href: '../macro/'
     });
 
@@ -643,3 +680,4 @@
 
   document.addEventListener('DOMContentLoaded', init);
 })();
+

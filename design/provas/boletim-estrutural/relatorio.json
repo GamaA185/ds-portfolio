@@ -1,0 +1,206 @@
+{
+  "serve_root": "C:\\Users\\andri\\.gemini\\antigravity\\scratch\\ds-portfolio\\docs",
+  "viewports": [
+    "360",
+    "768",
+    "1280"
+  ],
+  "pages": {
+    "index": {
+      "url": "index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "index_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "index_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "index_1280.png"
+        }
+      }
+    },
+    "churn": {
+      "url": "churn/index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "churn_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "churn_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "churn_1280.png"
+        }
+      }
+    },
+    "macro": {
+      "url": "macro/index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "macro_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "macro_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "macro_1280.png"
+        }
+      }
+    },
+    "ab-testing": {
+      "url": "ab-testing/index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "ab-testing_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "ab-testing_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "ab-testing_1280.png"
+        }
+      }
+    },
+    "rag-eval": {
+      "url": "rag-eval/index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "rag-eval_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "rag-eval_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "rag-eval_1280.png"
+        }
+      }
+    },
+    "lakehouse": {
+      "url": "lakehouse/index.html",
+      "viewports": {
+        "360": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "lakehouse_360.png"
+        },
+        "768": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "lakehouse_768.png"
+        },
+        "1280": {
+          "errors": [],
+          "warnings": [],
+          "fonts": [
+            "bricolage grotesque",
+            "ibm plex sans"
+          ],
+          "screenshot": "lakehouse_1280.png"
+        }
+      }
+    }
+  },
+  "total_errors": 0,
+  "total_warnings": 0,
+  "browser_engine": "chromium (msedge)",
+  "silhuetas_generated": true
+}

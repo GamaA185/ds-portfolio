@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>01 · Retenção Orientada a Lucro Esperado — Andrew Gama</title>
-  <meta name="description" content="Workbench interativo de retenção orientada a lucro esperado (E[Π] > 0) sobre 1.409 clientes hold-out da base IBM Telco, com SHAP e calibração." />
+  <title>Churn e Lucro Esperado — Andrew Gama</title>
+  <meta name="description" content="Workbench interativo de decisão econômica para retenção: Regressão Logística e LightGBM calibrado avaliados sobre 1.409 clientes reais de teste do IBM Telco." />
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../shared/design-system.css" />
   <link rel="stylesheet" href="./churn.css" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
@@ -17,296 +18,169 @@
 <body>
   <header id="site-nav" class="site-nav"></header>
 
-  <main class="container churn-page">
-    <!-- Breadcrumb & Case-Study Header -->
-    <section class="case-header">
-      <nav class="breadcrumb" aria-label="Navegação estrutural">
-        <a href="../">Portfólio</a>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span>01 · Churn &amp; Decisão Econômica</span>
-      </nav>
+  <main class="page-main">
+    <div class="container">
+    <div class="cal-rule" aria-hidden="true"></div>
 
-      <div class="header-grid">
-        <div class="header-copy">
-          <p class="eyebrow">01 · ML TABULAR &amp; DECISÃO ECONÔMICA</p>
-          <h1 class="display-title">Retenção orientada a lucro esperado</h1>
-          <p class="lede">
-            Decidir quem abordar com um corte arbitrário de <code>p &ge; 0,50</code> deixa de
-            <strong>$17,2k a $22,8k</strong> na mesa nos <strong>1.409 clientes</strong> do conjunto de teste IBM Telco.
-            Ao alinhar probabilidades calibradas à função de lucro líquido individual <code>E[&Pi;] &gt; 0</code>,
-            a política prioriza clientes de maior valor em risco e eleva o retorno real da campanha.
-          </p>
-        </div>
-        <div class="header-actions">
-          <div class="meta-stack">
-            <span class="meta-line">IBM Telco · 7.043 clientes</span>
-            <span class="meta-line">Split 60 / 20 / 20 · Hold-out 1.409</span>
-            <span class="meta-line">Taxa de churn no teste: 26,54%</span>
-          </div>
-          <a class="btn-ghost" href="https://github.com/GamaA185/ds-portfolio/tree/main/01-profit-driven-churn" target="_blank" rel="noopener noreferrer">
-            Código 01-profit-driven-churn &nearr;
-          </a>
-        </div>
-      </div>
+    <section class="page-head">
+      <h1 class="page-title">Churn: quem vale a oferta de retenção</h1>
+      <p class="page-lead">Ranquear clientes por lucro esperado em vez de probabilidade bruta. Ajuste as premissas de campanha e veja o resultado recalculado sobre todo o conjunto de teste.</p>
     </section>
 
-    <!-- Interactive Retention Economics Workbench -->
-    <section class="section" aria-labelledby="workbench-heading">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">SIMULADOR CLIENT-SIDE · 1.409 CLIENTES REAIS</p>
-          <h2 id="workbench-heading" class="section-title">Workbench de Economia de Retenção</h2>
-        </div>
-        <p class="section-subtitle">
-          Ajuste premissas comerciais, margens e capacidade operacional para recalcular em tempo real o lucro realizado no conjunto de teste.
-        </p>
+    <div class="page-meta-row">
+      <div class="page-meta-items">
+        <span>IBM Telco</span>
+        <span><strong>7.043</strong> clientes</span>
+        <span>split <strong>60/20/20</strong></span>
+        <span>teste: <strong>1.409</strong> clientes</span>
+      </div>
+      <a class="inline-link" href="https://github.com/GamaA185/ds-portfolio/tree/main/01-profit-driven-churn" target="_blank" rel="noopener noreferrer">01-profit-driven-churn</a>
+    </div>
+
+    <section class="section" aria-labelledby="wb-heading">
+      <div class="section-bar">
+        <h2 id="wb-heading">Workbench de decisão econômica</h2>
+        <p>Modelo ativo: <strong id="badge-active-model">Regressão Logística</strong></p>
       </div>
 
       <div class="workbench">
-        <!-- Left Control Rail -->
-        <aside class="panel control-rail" aria-label="Parâmetros econômicos da campanha">
-          <div class="rail-header">
-            <h3 class="rail-title">Parâmetros da Campanha</h3>
-            <button type="button" id="btn-reset" class="btn-reset">Restaurar padrões</button>
-          </div>
-
-          <div class="control-block">
-            <span class="control-block-label">Modelo de Propensão</span>
-            <div class="segmented" role="group" aria-label="Selecionar modelo de propensão">
-              <button type="button" id="btn-model-logreg" class="seg-btn is-active" data-model="logreg_baseline">
-                Regressão Logística
-              </button>
-              <button type="button" id="btn-model-lgbm" class="seg-btn" data-model="lgbm_calibrated">
-                LightGBM Calibrado
-              </button>
+        <aside class="sheet-box wb-rail" aria-label="Premissas da campanha">
+          <div class="control-row">
+            <span class="control-head"><label id="lbl-model">Modelo de probabilidade</label></span>
+            <div class="segmented seg-stack" role="group" aria-labelledby="lbl-model">
+              <button type="button" id="btn-model-logreg" class="seg-btn is-active" data-model="logreg_baseline">Regressão Logística</button>
+              <button type="button" id="btn-model-lgbm" class="seg-btn" data-model="lgbm_calibrated">LightGBM Calibrado</button>
             </div>
           </div>
 
-          <div class="control-divider" role="separator"></div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-horizon">Horizonte (meses)</label>
-              <output id="val-horizon" class="mono-val" for="sl-horizon">12 m</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-horizon">Horizonte</label><output id="val-horizon">12 m</output></div>
             <input type="range" id="sl-horizon" min="3" max="24" step="1" value="12" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-margin">Margem bruta (%)</label>
-              <output id="val-margin" class="mono-val" for="sl-margin">70%</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-margin">Margem bruta</label><output id="val-margin">70%</output></div>
             <input type="range" id="sl-margin" min="20" max="95" step="1" value="70" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-gamma">Taxa de salvamento &gamma; (%)</label>
-              <output id="val-gamma" class="mono-val" for="sl-gamma">35%</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-gamma">Salvamento &gamma;</label><output id="val-gamma">35%</output></div>
             <input type="range" id="sl-gamma" min="5" max="80" step="1" value="35" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-alpha">Aceite por fiéis &alpha; (%)</label>
-              <output id="val-alpha" class="mono-val" for="sl-alpha">50%</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-alpha">Aceite dos fiéis &alpha;</label><output id="val-alpha">50%</output></div>
             <input type="range" id="sl-alpha" min="0" max="100" step="1" value="50" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-discount">Desconto (%)</label>
-              <output id="val-discount" class="mono-val" for="sl-discount">20%</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-discount">Desconto</label><output id="val-discount">20%</output></div>
             <input type="range" id="sl-discount" min="5" max="50" step="1" value="20" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-offer-months">Duração da oferta (meses)</label>
-              <output id="val-offer-months" class="mono-val" for="sl-offer-months">3 m</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-offer-months">Duração da oferta</label><output id="val-offer-months">3 m</output></div>
             <input type="range" id="sl-offer-months" min="1" max="6" step="1" value="3" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-contact">Custo de contato ($)</label>
-              <output id="val-contact" class="mono-val" for="sl-contact">$5</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-contact">Custo de contato</label><output id="val-contact">$5</output></div>
             <input type="range" id="sl-contact" min="0" max="30" step="1" value="5" />
           </div>
-
-          <div class="control-group">
-            <div class="control-row">
-              <label for="sl-capacity">Capacidade máxima (%)</label>
-              <output id="val-capacity" class="mono-val" for="sl-capacity">100%</output>
-            </div>
+          <div class="control-row">
+            <div class="control-head"><label for="sl-capacity">Capacidade máxima</label><output id="val-capacity">100%</output></div>
             <input type="range" id="sl-capacity" min="10" max="100" step="5" value="100" />
-            <span id="capacity-note" class="control-hint">Limite operacional: 1.409 de 1.409 clientes</span>
+            <span id="capacity-note" class="rail-note">Limite operacional: 1.409 de 1.409 clientes</span>
           </div>
+
+          <button type="button" id="btn-reset" class="btn-flat">Restaurar padrões</button>
         </aside>
 
-        <!-- Right Visual Stage -->
-        <div class="workbench-stage">
-          <div class="rule-grid kpi-strip" aria-live="polite">
-            <div class="metric-cell">
-              <span class="metric-label">Lucro Política E[&Pi;] &gt; 0</span>
-              <span id="kpi-ev-profit" class="metric-value is-positive">—</span>
-              <span id="kpi-ev-sub" class="metric-note">Lucro líquido realizado no hold-out</span>
+        <div class="wb-stage">
+          <div class="kpi-strip kpi-four" aria-live="polite">
+            <div class="kpi-cell">
+              <span class="kpi-label">Lucro E[&Pi;] &gt; 0</span>
+              <span id="kpi-ev-profit" class="kpi-val is-positive">$54,954.53</span>
+              <span id="kpi-ev-sub" class="kpi-note">Custo realizado</span>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">Ganho vs. Corte 0,50</span>
-              <span id="kpi-gain" class="metric-value">—</span>
-              <span id="kpi-gain-sub" class="metric-note">Valor incremental sobre corte padrão</span>
+            <div class="kpi-cell">
+              <span class="kpi-label">Ganho vs. 0,50</span>
+              <span id="kpi-gain" class="kpi-val is-positive">+$17,234.77</span>
+              <span id="kpi-gain-sub" class="kpi-note">Corte 0,50</span>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">Clientes Acionados</span>
-              <span id="kpi-targeted" class="metric-value">—</span>
-              <span id="kpi-targeted-sub" class="metric-note">Frações elegíveis sob E[&Pi;] &gt; 0</span>
+            <div class="kpi-cell">
+              <span class="kpi-label">Clientes acionados</span>
+              <span id="kpi-targeted" class="kpi-val">790</span>
+              <span id="kpi-targeted-sub" class="kpi-note">da base</span>
             </div>
-            <div class="metric-cell">
-              <span class="metric-label">ROI da Campanha</span>
-              <span id="kpi-roi" class="metric-value">—</span>
-              <span id="kpi-roi-sub" class="metric-note">Lucro líquido / custo realizado</span>
+            <div class="kpi-cell">
+              <span class="kpi-label">ROI campanha</span>
+              <span id="kpi-roi" class="kpi-val is-positive">290,2%</span>
+              <span id="kpi-roi-sub" class="kpi-note">Retorno sobre desembolso</span>
             </div>
           </div>
 
-          <div class="panel chart-panel">
-            <div class="panel-head">
-              <div>
-                <h3 class="panel-title">Comparativo de Políticas no Conjunto de Teste</h3>
-                <p class="panel-desc">Lucro líquido realizado ($) sob os mesmos parâmetros econômicos e teto de capacidade.</p>
-              </div>
-              <span id="badge-active-model" class="pill pill-ok">Regressão Logística</span>
-            </div>
-            <div id="chart-policies" class="chart-box chart-md"></div>
+          <div class="sheet-box stage-box">
+            <h3>Comparação de políticas</h3>
+            <p class="sheet-sub">Lucro líquido realizado no teste para cada regra de acionamento.</p>
+            <div id="chart-policies" class="chart-box chart-stage"></div>
           </div>
 
-          <div class="panel chart-panel">
-            <div class="panel-head">
-              <div>
-                <h3 class="panel-title">Curva de Lucro Acumulado por Critério de Priorização</h3>
-                <p class="panel-desc">Ordenar a fila de retenção por <code>E[Lucro]</code> captura receita mais cedo do que ordenar apenas por <code>P(Churn)</code>.</p>
-              </div>
-            </div>
-            <div id="chart-cumulative" class="chart-box chart-lg"></div>
+          <div class="sheet-box stage-box">
+            <h3>Lucro acumulado por prioridade</h3>
+            <p class="sheet-sub">Ranking por E[Lucro] contra ranking por P(Churn), da base mais prioritária à menos.</p>
+            <div id="chart-cumulative" class="chart-box chart-stage"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Model Diagnostics & Explainability -->
-    <section class="section" aria-labelledby="diagnostics-heading">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">DIAGNÓSTICO &amp; EXPLICABILIDADE</p>
-          <h2 id="diagnostics-heading" class="section-title">Calibração e Fatores de Risco (SHAP)</h2>
-        </div>
-        <p class="section-subtitle">
-          Decisões baseadas em lucro esperado exigem probabilidades bem calibradas — não apenas boa ordenação por ROC-AUC.
-        </p>
+    <section class="section" aria-labelledby="diag-heading">
+      <div class="section-bar">
+        <h2 id="diag-heading">Diagnóstico do modelo</h2>
+        <p>LightGBM no conjunto de teste</p>
       </div>
-
-      <div class="grid-2 diagnostics-grid">
-        <div class="panel chart-panel">
-          <div class="panel-head">
-            <div>
-              <h3 class="panel-title">Importância Global — Top 12 Features (|SHAP|)</h3>
-              <p class="panel-desc">Impacto médio absoluto na log-odds de churn (LightGBM no conjunto de teste).</p>
-            </div>
-          </div>
+      <div class="grid-2">
+        <div class="sheet-box">
+          <h3>Importância global: 12 principais variáveis</h3>
+          <p class="sheet-sub">Impacto médio absoluto (|SHAP|) na log-odds de churn.</p>
           <div id="chart-shap" class="chart-box chart-tall"></div>
         </div>
-
-        <div class="panel chart-panel">
-          <div class="panel-head">
-            <div>
-              <h3 class="panel-title">Diagrama de Confiabilidade (Calibração)</h3>
-              <p class="panel-desc">Probabilidade média prevista vs. frequência observada em 10 decis de risco.</p>
-            </div>
-          </div>
+        <div class="sheet-box">
+          <h3>Curva de confiabilidade</h3>
+          <p class="sheet-sub">Probabilidade prevista contra frequência observada em 10 decis de risco.</p>
           <div id="chart-calibration" class="chart-box chart-tall"></div>
         </div>
       </div>
+    </section>
 
-      <div class="panel table-panel">
-        <div class="panel-head">
-          <div>
-            <h3 class="panel-title">Métricas Técnicas &amp; Econômicas no Hold-out (n = 1.409)</h3>
-            <p class="panel-desc">Comparação sob os parâmetros padrão ($5 contato, 20% desconto por 3 meses, 70% margem, &gamma; = 35%, &alpha; = 50%).</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
+    <section class="section" aria-labelledby="sum-heading">
+      <div class="section-bar">
+        <h2 id="sum-heading">Métricas no hold-out e fórmula</h2>
+        <p>n = <strong class="nowrap">1.409</strong>, premissas padrão</p>
+      </div>
+      <div class="grid-asym">
+        <div class="table-scroll">
+          <table class="ledger">
             <thead>
               <tr>
                 <th>Modelo</th>
                 <th class="num">ROC-AUC</th>
-                <th class="num">PR-AUC</th>
-                <th class="num">Brier Score</th>
-                <th class="num">Log Loss</th>
-                <th class="num">Lucro E[&Pi;] &gt; 0</th>
-                <th class="num">Ganho vs. 0,50</th>
+                <th class="num col-minor">PR-AUC</th>
+                <th class="num col-minor">Brier</th>
+                <th class="num col-minor">Log loss</th>
+                <th class="num">Lucro E[&Pi;]&gt;0</th>
+                <th class="num col-minor">Ganho vs. 0,50</th>
               </tr>
             </thead>
             <tbody id="tbody-model-metrics">
-              <tr>
-                <td colspan="7" class="table-loading">Carregando métricas...</td>
-              </tr>
+              <tr><td colspan="7">Carregando métricas...</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- Economic Formulation & Engineering Notes -->
-    <section class="section" aria-labelledby="notes-heading">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">METODOLOGIA &amp; ENGENHARIA</p>
-          <h2 id="notes-heading" class="section-title">Formulação Econômica e Arquitetura de Dados</h2>
+        <div class="note-rail formula-note">
+          <strong>Lucro esperado por cliente.</strong>
+          <p>Com mensalidade R, probabilidade p, margem m, horizonte H, desconto d por D meses:</p>
+          <p class="formula">E[&Pi;] = p&middot;&gamma;&middot;(R&middot;H&middot;m &minus; R&middot;d&middot;D) &minus; (1&minus;p)&middot;&alpha;&middot;R&middot;d&middot;D &minus; contato</p>
+          <p>Aciona-se quando E[&Pi;] &gt; 0, mesmo com p abaixo de 0,50. Todos os números vêm das 1.409 previsões reais do teste.</p>
         </div>
       </div>
-
-      <div class="grid-2 notes-grid">
-        <article class="panel note-card">
-          <h3 class="panel-title">Equação de Lucro Esperado por Cliente</h3>
-          <p class="note-body">
-            Cada cliente <em>i</em> possui uma receita mensal recorrente <code>R<sub>i</sub></code> e probabilidade calibrada de evasão <code>p<sub>i</sub></code>.
-            Definimos o valor bruto em risco no horizonte <code>H</code> com margem <code>m</code> e o custo da oferta de retenção com desconto <code>d</code> por <code>D</code> meses:
-          </p>
-          <pre class="formula-block"><code>V_risco(i) = R_i &middot; H &middot; m
-C_oferta(i) = R_i &middot; d &middot; D
-
-E[&Pi;_i] = p_i &middot; &gamma; &middot; (V_risco(i) - C_oferta(i))
-        - (1 - p_i) &middot; &alpha; &middot; C_oferta(i)
-        - C_contato</code></pre>
-          <div class="callout">
-            <strong>Por que E[&Pi;] supera um corte único em p:</strong> um cliente com ticket mensal de $110 e
-            <code>p = 0,18</code> gera lucro esperado positivo mesmo abaixo do corte tradicional de <code>0,50</code>,
-            enquanto um cliente de $20 com risco moderado pode ter retorno negativo após o custo de contato.
-          </div>
-        </article>
-
-        <article class="panel note-card">
-          <h3 class="panel-title">Feature Mart em DuckDB &amp; Disciplina Zero-Leakage</h3>
-          <p class="note-body">
-            O pipeline de engenharia transforma a base bruta IBM Telco em SQL determinístico via <strong>DuckDB</strong>,
-            corrigindo registros recém-chegados (<code>tenure = 0</code>) com <code>TotalCharges</code> em branco
-            (<code>NULLIF(TRIM(TotalCharges), '')</code>) sem imputação vazada do conjunto completo.
-          </p>
-          <ul class="note-list">
-            <li><strong>Sinais comportamentais:</strong> <code>monthly_charge_delta</code> (fatura atual vs. média histórica), <code>is_month_to_month</code>, <code>has_fiber_no_support</code> e <code>is_electronic_check</code>.</li>
-            <li><strong>Particionamento estrito 60/20/20:</strong> 4.225 linhas de treino, 1.409 de validação (ajuste de calibração isotônica/Platt e seleção de threshold uniforme) e 1.409 de teste hold-out tocadas uma única vez.</li>
-            <li><strong>Rastreabilidade:</strong> o simulador acima executa a mesma fórmula do backend Python sobre o vetor completo de 1.409 previsões reais exportadas no build.</li>
-          </ul>
-        </article>
-      </div>
     </section>
+    </div>
   </main>
 
   <footer id="site-footer" class="page-footer"></footer>

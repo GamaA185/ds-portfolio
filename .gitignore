@@ -40,3 +40,9 @@
 Thumbs.db
 **/.DS_Store
 **/Thumbs.db
+
+# Generated visual audit screenshots (keep audit summary & active silhouette proof)
+design/provas/atual/
+design/provas/comparacao/
+design/provas/*/*.png
+!design/provas/boletim-estrutural/silhuetas.png

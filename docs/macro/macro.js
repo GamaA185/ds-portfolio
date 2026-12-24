@@ -8,7 +8,7 @@
     seasonal_lag12: {
       label: 'Sazonal t-12',
       predKey: 'pred_seasonal_lag12',
-      color: '#183153',
+      color: '#111820',
       dash: 'solid',
       width: 2.1,
       tag: 'Campeão MAE',
@@ -17,7 +17,7 @@
     ridge: {
       label: 'RidgeCV',
       predKey: 'pred_ridge',
-      color: '#2C6E63',
+      color: '#0F5132',
       dash: 'solid',
       width: 2.0,
       tag: '-45% Largura',
@@ -26,7 +26,7 @@
     lightgbm: {
       label: 'LightGBM',
       predKey: 'pred_lightgbm',
-      color: '#A16207',
+      color: '#9A5B13',
       dash: 'dot',
       width: 1.8,
       tag: null,
@@ -35,7 +35,7 @@
     persistence_lag1: {
       label: 'Persistência t-1',
       predKey: 'pred_persistence_lag1',
-      color: '#78716C',
+      color: '#7A8794',
       dash: 'dash',
       width: 1.6,
       tag: null,
@@ -71,36 +71,27 @@
   }
 
   function hydrateBulletin(latest) {
-    byId('fc-target-date').textContent = latest.forecast_target_date;
     byId('fc-observed-ref').textContent =
-      'Último observado (' +
-      latest.last_observed_date +
-      '): ' +
-      fmtNumBr(latest.last_observed_ipca_pct, 2) +
-      '% a.m.';
+      'Último observado: ' + fmtNumBr(latest.last_observed_ipca_pct, 2) + '%';
 
     byId('fc-point').textContent = fmtNumBr(latest.point_forecast_pct, 2) + '%';
-    byId('fc-delta').textContent =
-      fmtSignedPp(latest.delta_vs_last_month_pp, 2) + ' vs. ' + latest.last_observed_date;
-    byId('fc-residuals-n').textContent = String(latest.calibration_residuals_count);
+    byId('fc-delta').textContent = fmtSignedPp(latest.delta_vs_last_month_pp, 2);
 
     byId('fc-band-80').textContent =
-      '[' +
       fmtNumBr(latest.conformal_80.lower_pct, 2) +
-      '%, ' +
+      '% a ' +
       fmtNumBr(latest.conformal_80.upper_pct, 2) +
-      '%]';
+      '%';
     byId('fc-band-80-hw').textContent =
-      'Meia-largura: ±' + fmtNumBr(latest.conformal_80.half_width_pp, 2) + ' p.p.';
+      'Meia-largura ' + fmtNumBr(latest.conformal_80.half_width_pp, 2) + ' p.p.';
 
     byId('fc-band-90').textContent =
-      '[' +
       fmtNumBr(latest.conformal_90.lower_pct, 2) +
-      '%, ' +
+      '% a ' +
       fmtNumBr(latest.conformal_90.upper_pct, 2) +
-      '%]';
+      '%';
     byId('fc-band-90-hw').textContent =
-      'Meia-largura: ±' + fmtNumBr(latest.conformal_90.half_width_pp, 2) + ' p.p.';
+      'Meia-largura ' + fmtNumBr(latest.conformal_90.half_width_pp, 2) + ' p.p.';
 
     const champMeta = MODEL_META[latest.champion_model];
     byId('fc-champion').textContent = champMeta ? champMeta.label : latest.champion_display_name;
@@ -108,8 +99,9 @@
 
   function renderFanChart() {
     if (!state.macro) return;
+    const isNarrow = window.innerWidth < 540;
     const series = state.macro.backtest_series;
-    const dates = series.map(function (r) { return r.ref_date; });
+    const dates = series.map(function (r) { return r.ref_date + '-01'; });
     const realized = series.map(function (r) { return r.target_ipca; });
     const traces = [];
 
@@ -123,11 +115,12 @@
       const upperVals = series.map(function (r) { return r[upperKey]; });
 
       const fillColor =
-        bm === 'ridge' ? 'rgba(44, 110, 99, 0.14)' : 'rgba(24, 49, 83, 0.12)';
+        bm === 'ridge' ? 'rgba(15, 81, 50, 0.13)' : 'rgba(17, 24, 32, 0.10)';
       const edgeColor =
-        bm === 'ridge' ? 'rgba(44, 110, 99, 0.35)' : 'rgba(24, 49, 83, 0.30)';
-      const bandTitle =
-        'Banda Conformal ' + lvl + '% (' + MODEL_META[bm].label + ')';
+        bm === 'ridge' ? 'rgba(15, 81, 50, 0.35)' : 'rgba(17, 24, 32, 0.30)';
+      const bandTitle = isNarrow
+        ? 'Banda ' + lvl + '% (' + MODEL_META[bm].label + ')'
+        : 'Banda Conformal ' + lvl + '% (' + MODEL_META[bm].label + ')';
 
       traces.push({
         type: 'scatter',
@@ -137,7 +130,7 @@
         y: upperVals,
         line: { color: edgeColor, width: 1, dash: 'dot' },
         showlegend: false,
-        hovertemplate: '%{x}<br>Limite superior ' + lvl + '%: %{y:.2f}%<extra></extra>'
+        hovertemplate: '%{x|%m/%Y}<br>Limite superior ' + lvl + '%: %{y:.2f}%<extra></extra>'
       });
 
       traces.push({
@@ -149,7 +142,7 @@
         fill: 'tonexty',
         fillcolor: fillColor,
         line: { color: edgeColor, width: 1, dash: 'dot' },
-        hovertemplate: '%{x}<br>Limite inferior ' + lvl + '%: %{y:.2f}%<extra></extra>'
+        hovertemplate: '%{x|%m/%Y}<br>Limite inferior ' + lvl + '%: %{y:.2f}%<extra></extra>'
       });
     }
 
@@ -165,41 +158,48 @@
         x: dates,
         y: series.map(function (r) { return r[meta.predKey]; }),
         line: { color: meta.color, width: meta.width, dash: meta.dash },
-        hovertemplate: meta.label + ' (%{x}): %{y:.2f}%<extra></extra>'
+        hovertemplate: meta.label + ' (%{x|%m/%Y}): %{y:.2f}%<extra></extra>'
       });
     });
 
-    // 3. Realized IPCA (bold oxblood foreground line)
+    // 3. Realized IPCA (bold accent foreground line)
     traces.push({
       type: 'scatter',
       mode: 'lines+markers',
-      name: 'IPCA Realizado (%)',
+      name: isNarrow ? 'IPCA Real.' : 'IPCA Realizado (%)',
       x: dates,
       y: realized,
-      line: { color: '#8B2635', width: 2.6 },
-      marker: { size: 4.5, color: '#8B2635' },
-      hovertemplate: '<b>IPCA Realizado (%{x})</b>: %{y:.2f}%<extra></extra>'
+      line: { color: '#B91C1C', width: 2.6 },
+      marker: { size: 4.5, color: '#B91C1C' },
+      hovertemplate: '<b>IPCA Realizado (%{x|%m/%Y})</b>: %{y:.2f}%<extra></extra>'
     });
 
     window.PortfolioKit.renderPlot('chart-fanchart', traces, {
-      margin: { t: 28, r: 22, b: 48, l: 58 },
+      margin: isNarrow
+        ? { t: 74, r: 12, b: 42, l: 44 }
+        : { t: 38, r: 18, b: 40, l: 58 },
       hovermode: 'x unified',
       xaxis: {
-        title: { text: 'Mês de referência (walk-forward)', font: { size: 11 } },
+        type: 'date',
+        tickformat: '%m/%y',
+        dtick: isNarrow ? 'M6' : 'M3',
+        tickangle: 0,
+        range: ['2023-11-15', '2026-11-15'],
         showgrid: false
       },
       yaxis: {
-        title: { text: 'Variação mensal do IPCA (%)', font: { size: 11 } },
+        title: { text: isNarrow ? 'IPCA (%)' : 'IPCA mensal (%)', font: { size: 11 } },
         ticksuffix: '%',
         zeroline: true,
-        zerolinecolor: '#CBBFA8',
+        zerolinecolor: '#9BAAB9',
         zerolinewidth: 1.2
       },
       legend: {
         orientation: 'h',
-        y: 1.11,
+        y: isNarrow ? 1.32 : 1.15,
+        yanchor: 'top',
         x: 0,
-        font: { size: 11 }
+        font: { size: isNarrow ? 10 : 11 }
       }
     });
 
@@ -260,9 +260,7 @@
       .map(function (key) {
         const m = models[key];
         const meta = MODEL_META[key];
-        const badge = meta.tag
-          ? '<span class="model-tag ' + meta.tagClass + '">' + meta.tag + '</span>'
-          : '';
+        const badge = meta.tag ? '<span class="model-sub">' + meta.tag + '</span>' : '';
         const maeCls = m.mae === bestMae ? 'num val-best' : 'num';
         const widthCls = m.avg_width_80 === bestWidth ? 'num val-best' : 'num';
 
@@ -270,10 +268,10 @@
           '<tr>' +
           '<td><span class="model-name">' + meta.label + '</span>' + badge + '</td>' +
           '<td class="' + maeCls + '">' + fmtNumBr(m.mae, 4) + '</td>' +
-          '<td class="num">' + fmtNumBr(m.rmse, 4) + '</td>' +
+          '<td class="num col-minor">' + fmtNumBr(m.rmse, 4) + '</td>' +
           '<td class="num">' + fmtNumBr(m.directional_accuracy * 100, 1) + '%</td>' +
-          '<td class="num">' + fmtNumBr(m.coverage_80 * 100, 1) + '%</td>' +
-          '<td class="' + widthCls + '">' + fmtNumBr(m.avg_width_80, 4) + '</td>' +
+          '<td class="num col-minor">' + fmtNumBr(m.coverage_80 * 100, 1) + '%</td>' +
+          '<td class="' + widthCls + ' col-minor">' + fmtNumBr(m.avg_width_80, 4) + '</td>' +
           '</tr>'
         );
       })
@@ -283,14 +281,18 @@
   }
 
   function renderTradeoffChart(models) {
+    const isNarrow = window.innerWidth < 540;
     const order = ['seasonal_lag12', 'ridge', 'lightgbm', 'persistence_lag1'];
     const xVals = order.map(function (k) { return models[k].mae; });
     const yVals = order.map(function (k) { return models[k].avg_width_80; });
-    const labels = order.map(function (k) { return MODEL_META[k].label; });
+    const labels = order.map(function (k) {
+      if (isNarrow && k === 'persistence_lag1') return 'Persist. t-1';
+      return MODEL_META[k].label;
+    });
     const colors = order.map(function (k) { return MODEL_META[k].color; });
     const covs = order.map(function (k) { return (models[k].coverage_80 * 100).toFixed(1) + '%'; });
 
-    const textPos = ['bottom center', 'top right', 'top center', 'bottom left'];
+    const textPos = ['top right', 'bottom center', 'bottom right', 'top center'];
 
     const trace = {
       type: 'scatter',
@@ -300,14 +302,14 @@
       text: labels,
       textposition: textPos,
       textfont: {
-        family: 'Plus Jakarta Sans, sans-serif',
-        size: 11,
-        color: '#1C1917'
+        family: 'IBM Plex Sans, sans-serif',
+        size: isNarrow ? 10 : 11,
+        color: '#111820'
       },
       marker: {
-        size: [14, 16, 12, 12],
+        size: [13, 15, 11, 11],
         color: colors,
-        line: { color: '#FFFDF9', width: 2 }
+        line: { color: '#FFFFFF', width: 2 }
       },
       customdata: covs,
       hovertemplate:
@@ -319,34 +321,36 @@
     const reductionPct = ((1 - ridgeM.avg_width_80 / seasM.avg_width_80) * 100).toFixed(0);
 
     window.PortfolioKit.renderPlot('chart-tradeoff', [trace], {
-      margin: { t: 24, r: 28, b: 50, l: 62 },
+      margin: isNarrow
+        ? { t: 20, r: 16, b: 46, l: 50 }
+        : { t: 24, r: 24, b: 50, l: 60 },
       xaxis: {
-        title: { text: 'Erro Médio Absoluto — MAE (p.p.)', font: { size: 11 } },
-        range: [0.195, 0.345]
+        title: { text: isNarrow ? 'MAE (p.p.)' : 'Erro Médio Absoluto — MAE (p.p.)', font: { size: 11 } },
+        range: [0.185, 0.355]
       },
       yaxis: {
-        title: { text: 'Largura média da banda 80% (p.p.)', font: { size: 11 } },
-        range: [0.55, 1.42]
+        title: { text: isNarrow ? 'Largura 80% (p.p.)' : 'Largura média da banda 80% (p.p.)', font: { size: 11 } },
+        range: [0.52, 1.48]
       },
       showlegend: false,
       annotations: [
         {
           x: ridgeM.mae,
           y: ridgeM.avg_width_80,
-          ax: 46,
-          ay: 34,
+          ax: isNarrow ? 22 : 32,
+          ay: isNarrow ? -84 : -96,
           text: 'RidgeCV: -' + reductionPct + '% largura<br>vs. Sazonal t-12',
           showarrow: true,
           arrowhead: 2,
           arrowsize: 0.9,
-          arrowcolor: '#2C6E63',
+          arrowcolor: '#0F5132',
           font: {
-            family: 'JetBrains Mono, monospace',
-            size: 10.5,
-            color: '#2C6E63'
+            family: 'IBM Plex Sans, sans-serif',
+            size: isNarrow ? 9.5 : 10.5,
+            color: '#0F5132'
           },
-          bgcolor: 'rgba(255,253,249,0.92)',
-          bordercolor: '#2C6E63',
+          bgcolor: 'rgba(255,255,255,0.94)',
+          bordercolor: '#0F5132',
           borderwidth: 1,
           borderpad: 4
         }
@@ -398,8 +402,8 @@
     window.PortfolioKit.renderNav('macro', '..');
     window.PortfolioKit.renderFooter(
       '..',
-      { label: '01 Churn & Lucro Esperado', href: '../churn/' },
-      { label: '03 A/B Testing & CUPED', href: '../ab-testing/' }
+      { label: 'Churn e Lucro Esperado', href: '../churn/' },
+      { label: 'A/B Testing e CUPED', href: '../ab-testing/' }
     );
 
     try {

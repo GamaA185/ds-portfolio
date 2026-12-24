@@ -3,335 +3,652 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrew Gama — Data Science, ML Engineering &amp; Analytics</title>
+  <title>Andrew Gama — Portfólio de Data Science, ML Engineering &amp; Analytics</title>
   <meta
     name="description"
-    content="Portfólio editorial e interativo de Data Science, ML Engineering, Econometria, Experimentação A/B, RAG Eval e Medallion Lakehouse sobre dados públicos reais."
+    content="Cinco estudos de caso ponta a ponta em Data Science, ML Engineering, Econometria, Experimentação A/B, RAG Eval e Lakehouse Medallion sobre dados públicos reais."
   />
+  <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./shared/design-system.css" />
   <link rel="stylesheet" href="./home.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
 </head>
 <body>
   <header id="site-nav" class="site-nav"></header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <span class="eyebrow">Andrew Gama &middot; Data Science &amp; ML Engineering</span>
-        <h1 class="display-title hero-title">
-          Sistemas quantitativos orientados a <em>decisão econômica</em>, inferência estatística e engenharia de dados.
+  <main class="page-main">
+    <div class="container">
+      <div class="cal-rule" aria-hidden="true"></div>
+
+      <section class="page-head" aria-labelledby="home-title">
+        <h1 id="home-title" class="page-title">
+          Sistemas quantitativos orientados a decisão econômica e engenharia de dados.
         </h1>
-        <p class="hero-lede">
-          Cinco estudos de caso ponta a ponta construídos sobre dados públicos reais e validações Monte Carlo determinísticas. Cada projeto opera como uma aplicação independente — da formulação econômica e prevenção de leakage aos contratos declarativos de qualidade e integração contínua.
+        <p class="page-lead">
+          Cinco estudos de caso ponta a ponta sobre dados públicos reais e validações Monte Carlo determinísticas — da calibração orientada a lucro ao Lakehouse Medallion com contratos auditáveis.
         </p>
+      </section>
 
-        <div class="hero-actions">
-          <a class="btn-primary" href="#estudos">Explorar estudos &#8595;</a>
-          <a
-            class="btn-ghost"
-            href="https://github.com/GamaA185/ds-portfolio"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Código no GitHub &#8599;</a>
+      <div class="page-meta-row" aria-label="Metadados do repositório">
+        <div class="page-meta-items">
+          <span>GitHub <strong>GamaA185</strong></span>
+          <span aria-hidden="true">&middot;</span>
+          <span><strong>63/63</strong> testes CI</span>
+          <span aria-hidden="true">&middot;</span>
+          <span><strong>2.964.624</strong> registros</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>Licença <strong>MIT</strong></span>
         </div>
-
-        <div class="rule-grid hero-summary" aria-label="Resumo quantitativo do portfólio">
-          <div class="metric-cell">
-            <div class="metric-label">Portfólio</div>
-            <div class="metric-value">05 Estudos</div>
-            <div class="metric-note">ML Tabular, Macro, A/B, RAG e Lakehouse</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-label">Escala Auditada</div>
-            <div class="metric-value">2,96M</div>
-            <div class="metric-note">Registros reais (NYC TLC, BCB, Telco, arXiv)</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-label">Verificação Contínua</div>
-            <div class="metric-value">63 / 63</div>
-            <div class="metric-note">Testes automatizados em CI (pytest &amp; AppTest)</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-label">Licença</div>
-            <div class="metric-value">MIT</div>
-            <div class="metric-note">Ambientes travados com uv.lock e Docker</div>
-          </div>
-        </div>
+        <a
+          class="inline-link"
+          href="https://github.com/GamaA185/ds-portfolio"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Código-fonte no GitHub &#8599;</a>
       </div>
-    </section>
 
-    <!-- Editorial Case-Study Directory -->
-    <section id="estudos" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Diretório de Estudos &middot; 01 a 05</span>
-            <h2>Cinco problemas, cinco arquiteturas</h2>
+      <!-- Tabela Dominante de Comparação dos 5 Projetos -->
+      <section class="section" aria-labelledby="sec-ledger-title">
+        <div class="section-bar">
+          <h2 id="sec-ledger-title">Índice comparativo de estudos</h2>
+          <p>Selecione uma linha para atualizar a evidência empírica abaixo ou abra o módulo dedicado.</p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ledger home-ledger" aria-label="Comparação dos cinco estudos do portfólio">
+            <thead>
+              <tr>
+                <th scope="col">Estudo</th>
+                <th scope="col" class="hide-sm">Domínio &amp; Base</th>
+                <th scope="col" class="num">Resultado principal</th>
+                <th scope="col" class="num hide-sm">Verificação</th>
+                <th scope="col" class="num hide-sm">Módulo</th>
+              </tr>
+            </thead>
+            <tbody id="home-ledger-body">
+              <tr data-project="churn" tabindex="0" aria-selected="false">
+                <td>
+                  <span class="study-name">Retenção Orientada a Lucro</span>
+                  <span class="study-sub">Política E[&Pi;] &gt; 0 calibrada com SHAP</span>
+                </td>
+                <td class="hide-sm">ML Tabular &middot; IBM Telco (7.043)</td>
+                <td class="num">
+                  <span class="study-result is-positive">$54,954.53</span>
+                  <span class="study-result-sub">lucro líquido held-out</span>
+                </td>
+                <td class="num hide-sm">+$17,234.77 vs. 0,50</td>
+                <td class="num hide-sm">
+                  <a class="row-open-link" href="./churn/">Abrir &#8594;</a>
+                </td>
+              </tr>
+
+              <tr data-project="macro" tabindex="0" aria-selected="false">
+                <td>
+                  <span class="study-name">Nowcasting do IPCA</span>
+                  <span class="study-sub">Walk-forward 36m com bandas conformais</span>
+                </td>
+                <td class="hide-sm">Econometria &middot; BCB SGS (191 meses)</td>
+                <td class="num">
+                  <span class="study-result">0,33%</span>
+                  <span class="study-result-sub">projeção IPCA 2026-12</span>
+                </td>
+                <td class="num hide-sm">MAE 0,2192 p.p.</td>
+                <td class="num hide-sm">
+                  <a class="row-open-link" href="./macro/">Abrir &#8594;</a>
+                </td>
+              </tr>
+
+              <tr data-project="ab" tabindex="0" aria-selected="false">
+                <td>
+                  <span class="study-name">Laboratório A/B &amp; CUPED</span>
+                  <span class="study-sub">SRM, Bayesiano e fronteiras O'Brien-Fleming</span>
+                </td>
+                <td class="hide-sm">Estatística &middot; 20.000 simulações</td>
+                <td class="num">
+                  <span class="study-result is-positive">48,98%</span>
+                  <span class="study-result-sub">redução de variância</span>
+                </td>
+                <td class="num hide-sm">Tipo I OBF 4,90%</td>
+                <td class="num hide-sm">
+                  <a class="row-open-link" href="./ab-testing/">Abrir &#8594;</a>
+                </td>
+              </tr>
+
+              <tr data-project="rag" tabindex="0" aria-selected="false">
+                <td>
+                  <span class="study-name">Hybrid RAG &amp; Avaliação</span>
+                  <span class="study-sub">BM25 + LSA 128d + RRF + Reranker</span>
+                </td>
+                <td class="hide-sm">NLP / IR &middot; arXiv (120 papers)</td>
+                <td class="num">
+                  <span class="study-result">0,9722</span>
+                  <span class="study-result-sub">MRR@10 Hybrid + Rerank</span>
+                </td>
+                <td class="num hide-sm">100,0% abstenção OOD</td>
+                <td class="num hide-sm">
+                  <a class="row-open-link" href="./rag-eval/">Abrir &#8594;</a>
+                </td>
+              </tr>
+
+              <tr data-project="lakehouse" class="is-selected" tabindex="0" aria-selected="true">
+                <td>
+                  <span class="study-name">Lakehouse Medallion Local</span>
+                  <span class="study-sub">Bronze &rarr; Silver &rarr; Gold com ANTI JOIN</span>
+                </td>
+                <td class="hide-sm">Eng. de Dados &middot; NYC TLC (2,96M)</td>
+                <td class="num">
+                  <span class="study-result is-accent">$76,385,224.37</span>
+                  <span class="study-result-sub">receita Gold 31 dias</span>
+                </td>
+                <td class="num hide-sm">31/31 PASS &middot; 3,27&times;</td>
+                <td class="num hide-sm">
+                  <a class="row-open-link" href="./lakehouse/">Abrir &#8594;</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Painel Inferior de Evidência Dinâmica (.grid-asym) -->
+      <section class="section" aria-labelledby="sec-evidence-title">
+        <div class="section-bar">
+          <h2 id="sec-evidence-title">Evidência auditada</h2>
+          <p id="evidence-subtitle">Lakehouse Medallion Local &middot; mart_daily_kpis (Jan/2024)</p>
+        </div>
+
+        <div class="grid-asym">
+          <div class="sheet-box">
+            <h3 id="evidence-chart-title">Receita diária Gold e anomalias (Jan/2024)</h3>
+            <p class="sheet-sub" id="evidence-chart-sub">
+              31 dias de corridas válidas NYC Yellow Taxi com média móvel de 7 dias e 2 dias sinalizados (|z| &ge; 2).
+            </p>
+            <div id="home-evidence-chart" class="chart-box home-chart-box"></div>
           </div>
+
+          <aside class="sheet-box home-audit-box" aria-live="polite">
+            <div class="audit-head">
+              <h3 id="evidence-audit-title">Lakehouse Medallion Local</h3>
+              <span class="status-tag ok" id="evidence-badge">31/31 PASS</span>
+            </div>
+            <p class="sheet-sub" id="evidence-summary">
+              Pipeline Bronze &rarr; Silver &rarr; Gold sobre 2.964.624 corridas com conservação exata (diff = 0) e paridade DuckDB/Polars em 227 grupos.
+            </p>
+            <ul class="kv-list" id="evidence-kv">
+              <li><span>Receita Gold (31 dias)</span><strong>$76,385,224.37</strong></li>
+              <li><span>Corridas válidas Silver</span><strong>2.834.952 (95,63%)</strong></li>
+              <li><span>Quarentena auditada</span><strong>129.672 (diff = 0)</strong></li>
+              <li><span>Benchmark Polars vs. DuckDB</span><strong>398,9 ms vs. 1.303,4 ms</strong></li>
+              <li><span>Build completo do DAG</span><strong>49,87 s (7 modelos)</strong></li>
+            </ul>
+            <div class="audit-actions">
+              <a id="evidence-cta" class="btn-open-study" href="./lakehouse/">
+                Abrir estudo Lakehouse &#8594;
+              </a>
+            </div>
+          </aside>
+        </div>
+
+        <div class="note-rail home-foot-note">
           <p>
-            Cada página foi projetada sob a estética e os instrumentos analíticos do seu domínio — simuladores client-side, séries econômicas e diagnósticos estatísticos.
+            <strong>Padrão do monorepositório:</strong> layout <code>src/</code>, ambientes travados via <code>uv.lock</code>, contratos YAML declarativos e 63/63 testes em CI (<code>pytest</code>, <code>AppTest</code> e <code>FastAPI TestClient</code>).
           </p>
-        </div>
-
-        <div class="study-list">
-          <!-- 01 Churn -->
-          <a class="study-row" href="./churn/">
-            <div class="study-index">
-              <span class="domain-swatch" style="--swatch: #0F5132;" aria-hidden="true"></span>
-              <span>01</span>
-            </div>
-            <div class="study-main">
-              <div class="study-category">ML Tabular &middot; Decisão Econômica &middot; IBM Telco</div>
-              <h3 class="study-title">Retenção orientada a lucro esperado</h3>
-              <p class="study-thesis">
-                Política individualizada E[&Pi;<sub>i</sub>] &gt; 0 sobre 1.409 clientes held-out, calibrando probabilidades e explicabilidade SHAP para superar o limiar padrão de 0,50.
-              </p>
-              <div class="study-stack">
-                <span class="stack-tag">DuckDB</span>
-                <span class="stack-tag">LightGBM</span>
-                <span class="stack-tag">Calibração</span>
-                <span class="stack-tag">SHAP</span>
-              </div>
-            </div>
-            <div class="study-metrics">
-              <div class="study-metric">
-                <div class="study-metric-val">$54,954.53</div>
-                <div class="study-metric-lbl">Lucro líquido realizado</div>
-              </div>
-              <div class="study-metric">
-                <div class="study-metric-val">+$17,234.77</div>
-                <div class="study-metric-lbl">+45,69% vs. corte 0,50</div>
-              </div>
-            </div>
-            <div class="study-cta">
-              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
-            </div>
-          </a>
-
-          <!-- 02 Macro -->
-          <a class="study-row" href="./macro/">
-            <div class="study-index">
-              <span class="domain-swatch" style="--swatch: #8B2635;" aria-hidden="true"></span>
-              <span>02</span>
-            </div>
-            <div class="study-main">
-              <div class="study-category">Econometria &middot; Séries Temporais &middot; BCB SGS</div>
-              <h3 class="study-title">Nowcasting do IPCA com bandas conformais</h3>
-              <p class="study-thesis">
-                Backtest walk-forward estrito de 36 meses sobre 5 séries oficiais do Banco Central (2010–2026), confrontando baselines sazonais com RidgeCV e LightGBM sem look-ahead.
-              </p>
-              <div class="study-stack">
-                <span class="stack-tag">BCB SGS API</span>
-                <span class="stack-tag">DuckDB SQL</span>
-                <span class="stack-tag">RidgeCV</span>
-                <span class="stack-tag">Conformal</span>
-              </div>
-            </div>
-            <div class="study-metrics">
-              <div class="study-metric">
-                <div class="study-metric-val">0,33%</div>
-                <div class="study-metric-lbl">Nowcast IPCA 2026-12</div>
-              </div>
-              <div class="study-metric">
-                <div class="study-metric-val">0,2192 p.p.</div>
-                <div class="study-metric-lbl">MAE Sazonal t-12 (77,8% dir.)</div>
-              </div>
-            </div>
-            <div class="study-cta">
-              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
-            </div>
-          </a>
-
-          <!-- 03 A/B Testing -->
-          <a class="study-row" href="./ab-testing/">
-            <div class="study-index">
-              <span class="domain-swatch" style="--swatch: #1D4ED8;" aria-hidden="true"></span>
-              <span>03</span>
-            </div>
-            <div class="study-main">
-              <div class="study-category">Estatística Aplicada &middot; Experimentação Online</div>
-              <h3 class="study-title">Laboratório de experimentação A/B</h3>
-              <p class="study-thesis">
-                Inferência frequentista e bayesiana, diagnóstico de Sample Ratio Mismatch, redução de variância CUPED e fronteiras sequenciais O'Brien-Fleming validadas em 20.000 simulações.
-              </p>
-              <div class="study-stack">
-                <span class="stack-tag">Frequentista</span>
-                <span class="stack-tag">Bayesiano</span>
-                <span class="stack-tag">CUPED</span>
-                <span class="stack-tag">O'Brien-Fleming</span>
-              </div>
-            </div>
-            <div class="study-metrics">
-              <div class="study-metric">
-                <div class="study-metric-val">48,98%</div>
-                <div class="study-metric-lbl">Redução de variância CUPED</div>
-              </div>
-              <div class="study-metric">
-                <div class="study-metric-val">4,90%</div>
-                <div class="study-metric-lbl">Tipo I OBF (vs. 13,75% peeking)</div>
-              </div>
-            </div>
-            <div class="study-cta">
-              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
-            </div>
-          </a>
-
-          <!-- 04 RAG Eval -->
-          <a class="study-row" href="./rag-eval/">
-            <div class="study-index">
-              <span class="domain-swatch" style="--swatch: #9A4B16;" aria-hidden="true"></span>
-              <span>04</span>
-            </div>
-            <div class="study-main">
-              <div class="study-category">NLP &middot; Information Retrieval &middot; arXiv Corpus</div>
-              <h3 class="study-title">Busca híbrida e avaliação rigorosa de RAG</h3>
-              <p class="study-thesis">
-                Pipeline híbrido BM25 + LSA 128d + RRF + Reranker sobre 120 papers reais do arXiv (389 chunks), com suíte golden de 48 queries e detecção explícita de abstenção fora de domínio.
-              </p>
-              <div class="study-stack">
-                <span class="stack-tag">BM25 + RRF</span>
-                <span class="stack-tag">Reranker</span>
-                <span class="stack-tag">FastAPI</span>
-                <span class="stack-tag">DuckDB</span>
-              </div>
-            </div>
-            <div class="study-metrics">
-              <div class="study-metric">
-                <div class="study-metric-val">0,9722</div>
-                <div class="study-metric-lbl">MRR@10 Hybrid + Rerank</div>
-              </div>
-              <div class="study-metric">
-                <div class="study-metric-val">100,0%</div>
-                <div class="study-metric-lbl">Abstenção OOD &amp; citações</div>
-              </div>
-            </div>
-            <div class="study-cta">
-              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
-            </div>
-          </a>
-
-          <!-- 05 Lakehouse -->
-          <a class="study-row" href="./lakehouse/">
-            <div class="study-index">
-              <span class="domain-swatch" style="--swatch: #181B1F;" aria-hidden="true"></span>
-              <span>05</span>
-            </div>
-            <div class="study-main">
-              <div class="study-category">Engenharia de Dados &middot; Medallion &middot; NYC TLC</div>
-              <h3 class="study-title">Lakehouse Medallion local em escala</h3>
-              <p class="study-thesis">
-                Arquitetura Bronze–Silver–Gold sobre 2,96 milhões de corridas NYC Yellow Taxi com ingestão idempotente SHA-256, conservação exata de linhas via ANTI JOIN e benchmark DuckDB vs. Polars.
-              </p>
-              <div class="study-stack">
-                <span class="stack-tag">DuckDB</span>
-                <span class="stack-tag">Polars</span>
-                <span class="stack-tag">Parquet</span>
-                <span class="stack-tag">YAML Contracts</span>
-              </div>
-            </div>
-            <div class="study-metrics">
-              <div class="study-metric">
-                <div class="study-metric-val">31 / 31</div>
-                <div class="study-metric-lbl">Contratos YAML PASS (diff = 0)</div>
-              </div>
-              <div class="study-metric">
-                <div class="study-metric-val">3,27&times;</div>
-                <div class="study-metric-lbl">Polars LazyFrame vs. DuckDB</div>
-              </div>
-            </div>
-            <div class="study-cta">
-              Abrir estudo interativo <span class="study-cta-arrow" aria-hidden="true">&#8594;</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Architecture & Engineering Standards -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Arquitetura &amp; Padrões de Engenharia</span>
-            <h2>Critérios transversais do monorepositório</h2>
-          </div>
-          <p>
-            Decisões metodológicas e de infraestrutura aplicadas de forma consistente nos cinco módulos.
-          </p>
-        </div>
-
-        <div class="grid-3">
-          <div class="standard-col">
-            <div class="standard-num">01 / Business-First Modeling</div>
-            <h3>Decisão econômica acima de métricas de vaidade</h3>
-            <p>
-              Classificadores são calibrados para maximizar lucro esperado líquido e séries temporais reportam intervalos conformais auditados, conectando diretamente saída estatística a política de ação e risco.
-            </p>
-          </div>
-
-          <div class="standard-col">
-            <div class="standard-num">02 / Zero-Leakage Discipline</div>
-            <h3>Honestidade empírica e validação estrita</h3>
-            <p>
-              Validação walk-forward sem look-ahead, variáveis construídas exclusivamente com janelas retroativas e confronto transparente contra baselines simples — reportando quando o baseline vence.
-            </p>
-          </div>
-
-          <div class="standard-col">
-            <div class="standard-num">03 / Reproducible Engineering</div>
-            <h3>Contratos declarativos e CI hermético</h3>
-            <p>
-              Todos os projetos compartilham layout <code>src/</code>, dependências travadas via <code>uv.lock</code>, contratos YAML de integridade, suíte <code>pytest</code> + <code>AppTest</code> + <code>FastAPI TestClient</code> e matriz GitHub Actions.
-            </p>
-          </div>
-        </div>
-
-        <div class="template-bar">
-          <div class="template-bar-copy">
-            <strong>Fábrica de projetos padronizados — ds-project-template</strong>
-            <span>
-              Gerador CLI open-source que instancia novos módulos com pyproject.toml, ruff, pytest, Dockerfile e automação cross-platform em segundos.
-            </span>
-          </div>
-          <div class="template-bar-actions">
+          <div class="home-foot-links">
             <a
-              class="btn-ghost"
+              class="inline-link"
               href="https://github.com/GamaA185/ds-portfolio/tree/main/ds-project-template"
               target="_blank"
               rel="noopener noreferrer"
-            >Explorar ds-project-template &#8599;</a>
+            >ds-project-template &#8599;</a>
             <a
-              class="btn-ghost"
+              class="inline-link"
               href="https://github.com/GamaA185/ds-portfolio/blob/main/ROADMAP.md"
               target="_blank"
               rel="noopener noreferrer"
-            >Ler Roadmap &#8599;</a>
+            >Roadmap &#8599;</a>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer id="site-footer" class="page-footer"></footer>
 
-  <script src="./shared/chart-kit.js"></script>
+  <script src="./shared/chart-kit.js" defer></script>
   <script>
     (function () {
       'use strict';
-      if (window.PortfolioKit) {
-        window.PortfolioKit.renderNav('home', '.');
-        window.PortfolioKit.renderFooter('.', null, {
-          label: '01 Retenção Orientada a Lucro',
-          href: './churn/'
+
+      const PALETTE = {
+        ink: '#111820',
+        muted: '#42505F',
+        border: '#C7D1DC',
+        accent: '#B91C1C',
+        positive: '#0F5132',
+        slate: '#64748B',
+        barLight: '#CBD5E1',
+      };
+
+      let portfolioData = null;
+      let selectedProject = 'lakehouse';
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      function renderKvList(items) {
+        const host = document.getElementById('evidence-kv');
+        if (!host) return;
+        host.innerHTML = items
+          .map(
+            (item) =>
+              '<li><span>' + item[0] + '</span><strong>' + item[1] + '</strong></li>'
+          )
+          .join('');
+      }
+
+      function setBadge(text, variant) {
+        const el = document.getElementById('evidence-badge');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'status-tag ' + (variant || 'ok');
+      }
+
+      function renderLakehouseEvidence(data) {
+        const lh = data.lakehouse;
+        const rows = lh.daily_kpis || [];
+        const fmt = window.PortfolioKit.fmt;
+
+        setText('evidence-subtitle', 'Lakehouse Medallion Local \u00B7 mart_daily_kpis (Jan/2024)');
+        setText('evidence-chart-title', 'Receita diária Gold e anomalias (Jan/2024)');
+        setText(
+          'evidence-chart-sub',
+          '31 dias de corridas válidas NYC Yellow Taxi com média móvel de 7 dias e 2 dias sinalizados (|z| \u2265 2).'
+        );
+        setText('evidence-audit-title', 'Lakehouse Medallion Local');
+        setText(
+          'evidence-summary',
+          'Pipeline Bronze \u2192 Silver \u2192 Gold sobre 2.964.624 corridas com conservação exata (diff = 0) e paridade DuckDB/Polars em 227 grupos.'
+        );
+        setBadge(
+          lh.quality_summary.passed_checks + '/' + lh.quality_summary.total_checks + ' ' + lh.quality_summary.status,
+          'ok'
+        );
+
+        renderKvList([
+          ['Receita Gold (31 dias)', fmt.usd(lh.dataset.total_revenue_usd)],
+          ['Corridas válidas Silver', fmt.int(lh.dataset.silver_valid_rows) + ' (' + fmt.pct(lh.quality_summary.row_conservation.valid_rate * 100, 2) + ')'],
+          ['Quarentena auditada', fmt.int(lh.dataset.silver_quarantine_rows) + ' (diff = 0)'],
+          ['Polars vs. DuckDB', fmt.num(lh.benchmark.engines.polars.avg_ms, 1) + ' ms vs. ' + fmt.num(lh.benchmark.engines.duckdb.avg_ms, 1) + ' ms'],
+          ['Build completo do DAG', fmt.num(lh.lineage.total_duration_ms / 1000, 2) + ' s (7 modelos)'],
+        ]);
+
+        const cta = document.getElementById('evidence-cta');
+        if (cta) {
+          cta.href = './lakehouse/';
+          cta.textContent = 'Abrir estudo Lakehouse \u2192';
+        }
+
+        const isNarrow = window.innerWidth < 540;
+        const dates = rows.map((r) => r.pickup_date);
+        const anomalies = rows.filter((r) => r.is_anomaly);
+        const traces = [
+          {
+            type: 'bar',
+            name: isNarrow ? 'Receita ($)' : 'Receita diária ($)',
+            x: dates,
+            y: rows.map((r) => r.total_revenue),
+            marker: {
+              color: rows.map((r) => (r.is_anomaly ? PALETTE.accent : PALETTE.barLight)),
+              line: { color: rows.map((r) => (r.is_anomaly ? PALETTE.accent : PALETTE.slate)), width: 1 },
+            },
+            hovertemplate: '<b>%{x|%d/%m/%Y}</b><br>Receita: $%{y:,.2f}<extra></extra>',
+          },
+          {
+            type: 'scatter',
+            mode: 'lines',
+            name: isNarrow ? 'MM 7d' : 'Média móvel 7d',
+            x: dates,
+            y: rows.map((r) => r.rolling_7d_revenue_avg),
+            line: { color: PALETTE.ink, width: 2 },
+            hovertemplate: '<b>%{x|%d/%m/%Y}</b><br>MM7d: $%{y:,.2f}<extra></extra>',
+          },
+          {
+            type: 'scatter',
+            mode: 'markers',
+            name: isNarrow ? 'Anomalia' : 'Anomalia |z| \u2265 2',
+            x: anomalies.map((r) => r.pickup_date),
+            y: anomalies.map((r) => r.total_revenue),
+            marker: { color: PALETTE.accent, size: 9, symbol: 'diamond' },
+            hovertemplate: '<b>Anomalia %{x|%d/%m/%Y}</b><br>Receita: $%{y:,.2f}<extra></extra>',
+          },
+        ];
+
+        window.PortfolioKit.renderPlot('home-evidence-chart', traces, {
+          margin: { l: isNarrow ? 50 : 60, r: 14, t: isNarrow ? 58 : 34, b: 42 },
+          legend: {
+            orientation: 'h',
+            x: 0,
+            y: 1.04,
+            yanchor: 'bottom',
+            font: { size: isNarrow ? 10 : 11 },
+          },
+          xaxis: { type: 'date', tickformat: '%d/%m' },
+          yaxis: { tickprefix: '$', tickformat: '~s' },
+          bargap: 0.24,
         });
       }
+
+      function renderChurnEvidence(data) {
+        const ch = data.churn;
+        const m = ch.models.logreg_baseline;
+        const fmt = window.PortfolioKit.fmt;
+
+        setText('evidence-subtitle', 'Retenção Orientada a Lucro \u00B7 IBM Telco (1.409 clientes held-out)');
+        setText('evidence-chart-title', 'Principais determinantes de churn (|SHAP| médio)');
+        setText(
+          'evidence-chart-sub',
+          'Importância média absoluta no conjunto de teste calibrado que orienta a política individual E[\u03A0] > 0.'
+        );
+        setText('evidence-audit-title', 'Retenção Orientada a Lucro');
+        setText(
+          'evidence-summary',
+          'Regressão Logística calibrada supera o corte ingênuo de 0,50 em +$17,234.77 de lucro líquido realizado.'
+        );
+        setBadge('ROC-AUC ' + fmt.num(m.classification.roc_auc, 4), 'ok');
+
+        renderKvList([
+          ['Lucro líquido realizado', fmt.usd(m.policies.expected_profit_policy.realized_profit)],
+          ['Ganho vs. corte 0,50', fmt.signedUsd(m.policies.incremental_profit_vs_naive)],
+          ['ROI da campanha', fmt.pct(m.policies.expected_profit_policy.roi_pct, 2)],
+          ['Clientes abordados', fmt.int(m.policies.expected_profit_policy.customers_targeted) + ' / ' + fmt.int(ch.dataset.test_rows)],
+          ['Brier Score', fmt.num(m.classification.brier_score, 4)],
+        ]);
+
+        const cta = document.getElementById('evidence-cta');
+        if (cta) {
+          cta.href = './churn/';
+          cta.textContent = 'Abrir estudo Churn \u2192';
+        }
+
+        const top = (ch.shap_top12 || []).slice(0, 6).reverse();
+        const traces = [
+          {
+            type: 'bar',
+            orientation: 'h',
+            y: top.map((d) => d.feature),
+            x: top.map((d) => d.mean_abs_shap),
+            text: top.map((d) => fmt.num(d.mean_abs_shap, 3)),
+            textposition: 'outside',
+            cliponaxis: false,
+            marker: {
+              color: top.map((_, idx) => (idx === top.length - 1 ? PALETTE.accent : PALETTE.ink)),
+            },
+            hovertemplate: '<b>%{y}</b><br>|SHAP| médio: %{x:.4f}<extra></extra>',
+          },
+        ];
+
+        window.PortfolioKit.renderPlot('home-evidence-chart', traces, {
+          margin: { l: 155, r: 52, t: 14, b: 38 },
+          xaxis: { range: [0, Math.max(...top.map((d) => d.mean_abs_shap)) * 1.24], title: { text: 'Mean |SHAP|', font: { size: 11 } } },
+          yaxis: { showgrid: false, automargin: true },
+          bargap: 0.32,
+        });
+      }
+
+      function renderMacroEvidence(data) {
+        const mc = data.macro;
+        const series = mc.backtest_series || [];
+        const fmt = window.PortfolioKit.fmt;
+
+        setText('evidence-subtitle', 'Nowcasting do IPCA \u00B7 BCB SGS (walk-forward 36 meses)');
+        setText('evidence-chart-title', 'IPCA realizado vs. Baseline Sazonal t-12 (36 meses)');
+        setText(
+          'evidence-chart-sub',
+          'Avaliação estrita sem look-ahead de Dez/2023 a Nov/2026 com banda conformal de 80%.'
+        );
+        setText('evidence-audit-title', 'Nowcasting do IPCA');
+        setText(
+          'evidence-summary',
+          'Baseline Sazonal (IPCA t-12) supera RidgeCV e LightGBM em MAE e acurácia direcional no backtest walk-forward.'
+        );
+        setBadge('MAE ' + fmt.pp(mc.models.seasonal_lag12.mae, 4), 'ok');
+
+        renderKvList([
+          ['Nowcast IPCA 2026-12', fmt.pct(mc.latest_forecast.point_forecast_pct, 2)],
+          ['Banda conformal 80%', fmt.pct(mc.latest_forecast.conformal_80.lower_pct, 2) + ' a ' + fmt.pct(mc.latest_forecast.conformal_80.upper_pct, 2)],
+          ['MAE Sazonal t-12', fmt.pp(mc.models.seasonal_lag12.mae, 4)],
+          ['Acurácia direcional', fmt.pct(mc.models.seasonal_lag12.directional_accuracy * 100, 1)],
+          ['Cobertura 80% empírica', fmt.pct(mc.models.seasonal_lag12.coverage_80 * 100, 1)],
+        ]);
+
+        const cta = document.getElementById('evidence-cta');
+        if (cta) {
+          cta.href = './macro/';
+          cta.textContent = 'Abrir estudo Macro BR \u2192';
+        }
+
+        const dates = series.map((r) => r.ref_date + '-01');
+        const traces = [
+          {
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'IPCA Realizado (%)',
+            x: dates,
+            y: series.map((r) => r.target_ipca),
+            line: { color: PALETTE.ink, width: 2.2 },
+            marker: { size: 4, color: PALETTE.ink },
+            hovertemplate: '<b>%{x|%m/%Y}</b><br>IPCA: %{y:.2f}%<extra></extra>',
+          },
+          {
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Sazonal t-12',
+            x: dates,
+            y: series.map((r) => r.pred_seasonal_lag12),
+            line: { color: PALETTE.accent, width: 1.8, dash: 'dot' },
+            hovertemplate: '<b>%{x|%m/%Y}</b><br>Sazonal t-12: %{y:.2f}%<extra></extra>',
+          },
+        ];
+
+        window.PortfolioKit.renderPlot('home-evidence-chart', traces, {
+          margin: { l: 52, r: 16, t: 28, b: 42 },
+          legend: { orientation: 'h', x: 0, y: 1.12, font: { size: 11 } },
+          xaxis: { type: 'date', tickformat: '%m/%y' },
+          yaxis: { ticksuffix: '%' },
+        });
+      }
+
+      function renderAbEvidence(data) {
+        const ab = data.ab_testing;
+        const fmt = window.PortfolioKit.fmt;
+
+        setText('evidence-subtitle', 'Laboratório A/B & CUPED \u00B7 20.000 simulações Monte Carlo');
+        setText('evidence-chart-title', 'Inflação de Erro Tipo I sob peeking vs. O\'Brien-Fleming');
+        setText(
+          'evidence-chart-sub',
+          '5 olhadas sequenciais com \u03B1 nominal = 5,0%: peeking ingênuo quase triplica falsos positivos.'
+        );
+        setText('evidence-audit-title', 'Laboratório A/B & CUPED');
+        setText(
+          'evidence-summary',
+          'Validação Monte Carlo confirma redução de 48,98% na variância via CUPED (\u03C1 = 0,70) e controle exato de Tipo I.'
+        );
+        setBadge('Tipo I ' + fmt.pct(ab.peeking.obf_type1 * 100, 2), 'ok');
+
+        renderKvList([
+          ['Redução de variância CUPED', fmt.pct(ab.cuped.empirical_reduction * 100, 2)],
+          ['Multiplicador ESS', fmt.num(ab.cuped.ess_multiplier, 2) + '\u00D7'],
+          ['Tipo I peeking ingênuo', fmt.pct(ab.peeking.naive_type1 * 100, 2)],
+          ['Tipo I O\'Brien-Fleming', fmt.pct(ab.peeking.obf_type1 * 100, 2)],
+          ['Poder empírico (n=14.751)', fmt.pct(ab.power.empirical_power * 100, 2)],
+        ]);
+
+        const cta = document.getElementById('evidence-cta');
+        if (cta) {
+          cta.href = './ab-testing/';
+          cta.textContent = 'Abrir estudo A/B Lab \u2192';
+        }
+
+        const labels = ['Peeking ingênuo (5 looks)', 'O\'Brien-Fleming (5 looks)', 'Look único', 'Teste A/A'];
+        const vals = [
+          ab.peeking.naive_type1 * 100,
+          ab.peeking.obf_type1 * 100,
+          ab.peeking.single_look_type1 * 100,
+          ab.aa_type1.type1_error * 100,
+        ];
+
+        const traces = [
+          {
+            type: 'bar',
+            x: labels,
+            y: vals,
+            text: vals.map((v) => fmt.pct(v, 2)),
+            textposition: 'outside',
+            cliponaxis: false,
+            marker: { color: [PALETTE.accent, PALETTE.positive, PALETTE.ink, PALETTE.slate] },
+            hovertemplate: '<b>%{x}</b><br>Erro Tipo I: %{y:.2f}%<extra></extra>',
+          },
+        ];
+
+        window.PortfolioKit.renderPlot('home-evidence-chart', traces, {
+          margin: { l: 54, r: 16, t: 22, b: 48 },
+          yaxis: { range: [0, 17], ticksuffix: '%', title: { text: 'Taxa de falso positivo (%)', font: { size: 11 } } },
+          shapes: [
+            {
+              type: 'line',
+              xref: 'paper',
+              x0: 0,
+              x1: 1,
+              y0: 5,
+              y1: 5,
+              line: { color: PALETTE.ink, width: 1.5, dash: 'dash' },
+            },
+          ],
+          bargap: 0.36,
+        });
+      }
+
+      function renderRagEvidence(data) {
+        const rag = data.rag;
+        const m = rag.metrics;
+        const fmt = window.PortfolioKit.fmt;
+
+        setText('evidence-subtitle', 'Hybrid RAG & Avaliação \u00B7 120 papers arXiv / 48 queries golden');
+        setText('evidence-chart-title', 'Comparativo de estratégias de recuperação (Recall@1 vs. MRR@10)');
+        setText(
+          'evidence-chart-sub',
+          'Reranker recupera +16,66 p.p. em Recall@1 sobre RRF puro mantendo 100% de abstenção fora de domínio.'
+        );
+        setText('evidence-audit-title', 'Hybrid RAG & Avaliação');
+        setText(
+          'evidence-summary',
+          'Avaliação honesta de BM25, Dense LSA-128d, Hybrid RRF e Hybrid + Rerank sobre 389 chunks de papers do arXiv.'
+        );
+        setBadge('Abstenção 100,0%', 'ok');
+
+        renderKvList([
+          ['MRR@10 Hybrid + Rerank', fmt.num(m.hybrid_rrf_rerank.mrr_at_10, 4)],
+          ['Recall@1 Hybrid + Rerank', fmt.num(m.hybrid_rrf_rerank.recall_at_1, 4)],
+          ['Recall@5 Hybrid + Rerank', fmt.num(m.hybrid_rrf_rerank.recall_at_5, 4)],
+          ['Fidelidade & Citações', fmt.pct(m.hybrid_rrf_rerank.faithfulness * 100, 1)],
+          ['Latência E2E Rerank', fmt.num(m.hybrid_rrf_rerank.avg_e2e_latency_ms, 2) + ' ms'],
+        ]);
+
+        const cta = document.getElementById('evidence-cta');
+        if (cta) {
+          cta.href = './rag-eval/';
+          cta.textContent = 'Abrir estudo RAG Eval \u2192';
+        }
+
+        const keys = ['dense_only', 'hybrid_rrf', 'hybrid_rrf_rerank', 'bm25_only'];
+        const names = ['Dense LSA', 'Hybrid RRF', 'RRF + Rerank', 'BM25'];
+        const traces = [
+          {
+            type: 'bar',
+            name: 'Recall@1',
+            x: names,
+            y: keys.map((k) => m[k].recall_at_1),
+            marker: { color: PALETTE.barLight, line: { color: PALETTE.slate, width: 1 } },
+            hovertemplate: '<b>%{x}</b><br>Recall@1: %{y:.4f}<extra></extra>',
+          },
+          {
+            type: 'bar',
+            name: 'MRR@10',
+            x: names,
+            y: keys.map((k) => m[k].mrr_at_10),
+            marker: { color: [PALETTE.slate, PALETTE.ink, PALETTE.accent, PALETTE.positive] },
+            hovertemplate: '<b>%{x}</b><br>MRR@10: %{y:.4f}<extra></extra>',
+          },
+        ];
+
+        window.PortfolioKit.renderPlot('home-evidence-chart', traces, {
+          barmode: 'group',
+          margin: { l: 52, r: 16, t: 28, b: 42 },
+          legend: { orientation: 'h', x: 0, y: 1.12, font: { size: 11 } },
+          yaxis: { range: [0, 1.12] },
+          bargap: 0.28,
+        });
+      }
+
+      function selectProject(key) {
+        selectedProject = key;
+        document.querySelectorAll('#home-ledger-body tr[data-project]').forEach((row) => {
+          const active = row.getAttribute('data-project') === key;
+          row.classList.toggle('is-selected', active);
+          row.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        if (!portfolioData) return;
+        if (key === 'churn') renderChurnEvidence(portfolioData);
+        else if (key === 'macro') renderMacroEvidence(portfolioData);
+        else if (key === 'ab') renderAbEvidence(portfolioData);
+        else if (key === 'rag') renderRagEvidence(portfolioData);
+        else renderLakehouseEvidence(portfolioData);
+      }
+
+      function bindTable() {
+        document.querySelectorAll('#home-ledger-body tr[data-project]').forEach((row) => {
+          row.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.closest('a')) return;
+            selectProject(row.getAttribute('data-project'));
+          });
+          row.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              if (ev.target && ev.target.closest('a')) return;
+              ev.preventDefault();
+              selectProject(row.getAttribute('data-project'));
+            }
+          });
+        });
+      }
+
+      async function init() {
+        if (!window.PortfolioKit) return;
+        window.PortfolioKit.renderNav('home', '.');
+        window.PortfolioKit.renderFooter('.', null, {
+          label: 'Retenção Orientada a Lucro',
+          href: './churn/',
+        });
+
+        bindTable();
+
+        try {
+          portfolioData = await window.PortfolioKit.loadData('./data/portfolio_data.json');
+          selectProject(selectedProject);
+        } catch (err) {
+          setText('evidence-summary', 'Erro ao carregar portfolio_data.json: ' + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
     })();
   </script>
 </body>
