@@ -4,12 +4,12 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-COPY pyproject.toml README.md ./
+COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 COPY sql ./sql
 COPY app ./app
 
-RUN uv sync --python 3.11 --no-dev
+RUN uv sync --python 3.11 --frozen --no-dev
 
 # Constrói corpus + índice + eval em build-time (requer rede); depois serve a API.
 RUN uv run rag-ingest && uv run rag-eval

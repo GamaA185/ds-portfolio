@@ -41,8 +41,13 @@ Thumbs.db
 **/.DS_Store
 **/Thumbs.db
 
-# Generated visual audit screenshots (keep audit summary & active silhouette proof)
+# Generated visual audit screenshots & local audit dumps (keep active silhouette proof)
 design/provas/atual/
 design/provas/comparacao/
 design/provas/*/*.png
+design/provas/**/relatorio.json
 !design/provas/boletim-estrutural/silhuetas.png
+
+# Internal AI agent & skill workspace artifacts
+.agents/
+AGENTS.md

@@ -107,6 +107,17 @@ def run_training(paths: PathsConfig | None = None, econ: RetentionEconomics | No
         }
     )
     test_predictions.to_parquet(cfg_paths.artifacts_dir / "test_predictions.parquet", index=False)
+
+    val_predictions = pd.DataFrame(
+        {
+            "monthly_charges": val_df["monthly_charges"],
+            "y_true": y_val.astype(int),
+            "prob_logreg": val_prob_logreg,
+            "prob_lgbm": val_prob_lgbm,
+        }
+    )
+    val_predictions.to_parquet(cfg_paths.artifacts_dir / "val_predictions.parquet", index=False)
+
     shap_global_df.to_parquet(cfg_paths.artifacts_dir / "shap_global.parquet", index=False)
 
     calibration_bins_df = compute_calibration_bins(y_test, test_prob_logreg, test_prob_lgbm)

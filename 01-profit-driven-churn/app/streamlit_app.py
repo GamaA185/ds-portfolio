@@ -26,13 +26,17 @@ st.set_page_config(
 
 
 @st.cache_data
-def load_artifacts(root_str: str) -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def load_artifacts(
+    root_str: str,
+) -> tuple[dict, pd.DataFrame, pd.DataFrame | None, pd.DataFrame, pd.DataFrame]:
     paths = PathsConfig(root_dir=root_str)
     metrics = json.loads((paths.artifacts_dir / "metrics.json").read_text(encoding="utf-8"))
     preds = pd.read_parquet(paths.artifacts_dir / "test_predictions.parquet")
+    val_path = paths.artifacts_dir / "val_predictions.parquet"
+    val_preds = pd.read_parquet(val_path) if val_path.exists() else None
     shap_global = pd.read_parquet(paths.artifacts_dir / "shap_global.parquet")
     calib_bins = pd.read_parquet(paths.artifacts_dir / "calibration_bins.parquet")
-    return metrics, preds, shap_global, calib_bins
+    return metrics, preds, val_preds, shap_global, calib_bins
 
 
 def main() -> None:
@@ -51,7 +55,7 @@ def main() -> None:
         )
         return
 
-    metrics, preds, shap_global, calib_bins = load_artifacts(str(paths.root_dir))
+    metrics, preds, val_preds, shap_global, calib_bins = load_artifacts(str(paths.root_dir))
 
     with st.sidebar:
         st.header("⚙️ Parâmetros Econômicos")
@@ -81,12 +85,20 @@ def main() -> None:
         contact_cost=contact_cost,
     )
 
-    prob_col = "prob_lgbm" if model_choice == "LightGBM Calibrado" else "prob_logreg"
+    model_key = "lgbm_calibrated" if model_choice == "LightGBM Calibrado" else "logreg_baseline"
+    prob_col = "prob_lgbm" if model_key == "lgbm_calibrated" else "prob_logreg"
     probs = preds[prob_col].to_numpy()
     y_true = preds["y_true"].to_numpy()
     charges = preds["monthly_charges"].to_numpy()
 
-    opt_th, _ = find_optimal_uniform_threshold(y_true, probs, charges, econ)
+    if val_preds is not None:
+        val_probs = val_preds[prob_col].to_numpy()
+        val_y = val_preds["y_true"].to_numpy()
+        val_charges = val_preds["monthly_charges"].to_numpy()
+        opt_th, _ = find_optimal_uniform_threshold(val_y, val_probs, val_charges, econ)
+    else:
+        opt_th = float(metrics[model_key]["policies"]["optimal_uniform_threshold"]["threshold"])
+
     policy_eval = evaluate_policies(
         y_true=y_true,
         churn_prob=probs,

@@ -70,9 +70,8 @@ uv sync --python 3.11
 uv run ruff check .
 uv run pytest -v
 
-# Opcional: executar o pipeline completo e abrir o app interativo
-.\tasks.ps1 run
-.\tasks.ps1 app
+# Opcional: executar o pipeline completo (01-profit-driven-churn) e abrir o app interativo
+.\tasks.ps1 data; .\tasks.ps1 train; .\tasks.ps1 app
 ```
 
 ### Linux / macOS (Bash)
@@ -85,12 +84,11 @@ uv sync --python 3.11
 uv run ruff check .
 uv run pytest -v
 
-# Opcional: executar o pipeline completo e abrir o app interativo
-make run
-make app
+# Opcional: executar o pipeline completo (01-profit-driven-churn) e abrir o app interativo
+make data && make train && make app
 ```
 
-> 💡 Cada subdiretório possui seu próprio `README.md`, `pyproject.toml`, `uv.lock`, `Dockerfile` e instruções detalhadas de ingestão de dados, treino/avaliação e execução da interface Streamlit/FastAPI.
+> 💡 Cada subdiretório possui seu próprio `README.md`, `pyproject.toml`, `uv.lock`, `Dockerfile` e comandos dedicados (ex.: `sim` em `03-ab-testing-lab`, `ingest` + `eval` em `04-rag-eval-engine`, `ingest` + `run` em `05-local-lakehouse`).
 
 ---
 

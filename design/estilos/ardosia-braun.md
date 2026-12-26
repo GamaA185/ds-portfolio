@@ -18,4 +18,4 @@
 | **Assinatura** | Barra de calibração laranja fosco sobre verde-ardósia |
 
 ## Provas visuais
-- `design/provas/comparacao/out/comparacao_opcao-c_1280.png`
+- Comparação local de exploração (`opcao-c` a `1280px`; capturas brutas ignoradas no repositório público — estilo incorporado em `boletim-estrutural`)

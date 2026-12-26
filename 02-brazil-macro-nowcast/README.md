@@ -54,7 +54,7 @@ Todos os modelos foram avaliados exatamente nas mesmas 36 datas (`2023-12-01` a 
 - **Zero Data Leakage validado por teste automatizado (`tests/test_sql_lags.py`):** Todas as features em `sql/02_feature_mart.sql` usam exclusivamente `LAG(..., k >= 1)` e janelas `ROWS BETWEEN N PRECEDING AND 1 PRECEDING`. Alterar o IPCA e todas as covariáveis no mês $t$ produz **zero alteração** em qualquer feature da linha $t$.
 - **Tratamento realista de atraso de divulgação (*ragged edge*):** Séries de atividade como o **IBC-Br (24363)** frequentemente são publicadas com 1–2 meses de atraso em relação ao IPCA. O SQL aplica `LAST_VALUE(... IGNORE NULLS)` estritamente retroativo apenas nas covariáveis secundárias (nunca no target IPCA), preservando a última janela sem vazamento futuro.
 - **Incerteza Conformal sem premissa de normalidade:** Os intervalos de 80% e 90% são calibrados com quantis de amostra finita dos resíduos absolutos **estritamente passados** fora da amostra, adaptando-se automaticamente à volatilidade recente.
-- **Automação de atualização:** Inclui workflow agendado em `.github/workflows/weekly_refresh.yml` (cron semanal) demonstrando atualização contínua do nowcast e exportação de artefatos.
+- **Automação de atualização:** Inclui workflow agendado em `../.github/workflows/weekly_macro_refresh.yml` (cron semanal) demonstrando atualização contínua do nowcast e exportação de artefatos.
 
 ---
 
@@ -81,9 +81,11 @@ make app
 ```
 
 ### Docker
+Após popular `data/` e `artifacts/` localmente com `uv run macro-data` e `uv run macro-train`, construa e execute o container montando os volumes:
+
 ```bash
 docker build -t brazil-macro-nowcast .
-docker run -p 8501:8501 brazil-macro-nowcast
+docker run -p 8501:8501 -v "${PWD}/data:/app/data" -v "${PWD}/artifacts:/app/artifacts" brazil-macro-nowcast
 ```
 
 ---

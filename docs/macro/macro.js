@@ -415,6 +415,16 @@
       renderFanChart();
       renderLeaderboard(data.macro.models);
       renderTradeoffChart(data.macro.models);
+
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (!state.macro) return;
+          renderFanChart();
+          renderTradeoffChart(state.macro.models);
+        }, 200);
+      });
     } catch (err) {
       byId('tbody-macro-leaderboard').innerHTML =
         '<tr><td colspan="6" class="table-loading">Erro ao carregar dados: ' +

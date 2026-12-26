@@ -2,17 +2,30 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+_PACKAGE_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _default_root_dir() -> Path:
+    env_root = os.environ.get("PROFIT_CHURN_ROOT")
+    if env_root:
+        return Path(env_root)
+    return _PACKAGE_ROOT
+
 
 class PathsConfig(BaseModel):
-    root_dir: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[2])
+    root_dir: Path = Field(default_factory=_default_root_dir)
 
     @property
     def sql_dir(self) -> Path:
-        return self.root_dir / "sql"
+        candidate = self.root_dir / "sql"
+        if candidate.exists():
+            return candidate
+        return _PACKAGE_ROOT / "sql"
 
     @property
     def raw_csv_path(self) -> Path:

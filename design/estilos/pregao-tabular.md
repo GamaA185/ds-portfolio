@@ -18,4 +18,4 @@
 | **Assinatura** | Masthead compacto + tabela protagonista |
 
 ## Provas visuais
-- `design/provas/comparacao/out/comparacao_opcao-b_1280.png`
+- Comparação local de exploração (`opcao-b` a `1280px`; capturas brutas ignoradas no repositório público — base incorporada em `boletim-estrutural`)

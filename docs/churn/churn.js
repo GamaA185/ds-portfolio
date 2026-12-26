@@ -88,7 +88,9 @@
     return modelKey === 'lgbm_calibrated' ? 'LightGBM Calibrado' : 'Regressão Logística';
   }
 
-  function evaluatePolicies(testSet, modelKey, params) {
+  function evaluatePolicies(churnData, modelKey, params) {
+    const testSet = churnData.test_set;
+    const valSet = churnData.val_set;
     const n = testSet.n;
     const charges = testSet.monthly_charges;
     const probs = getProbs(testSet, modelKey);
@@ -155,26 +157,65 @@
       }
     }
 
-    // 3. Optimal Uniform Threshold Policy (grid search 0.01..0.99 subject to capacity)
-    let bestUniformProfit = -Infinity;
+    // 3. Optimal Uniform Threshold Policy: tuned strictly on val_set (no test leakage),
+    //    then evaluated out-of-sample on test_set subject to capacity.
     let bestUniformThreshold = 0.5;
-    let bestUniformCount = 0;
-    for (let step = 1; step <= 99; step++) {
-      const t = step / 100;
-      let profit = 0;
-      let count = 0;
-      for (let i = 0; i < byProb.length; i++) {
-        if (byProb[i].p >= t && count < maxCap) {
-          profit += byProb[i].realized;
-          count += 1;
-        } else if (byProb[i].p < t) {
-          break;
+    if (valSet && valSet.n > 0) {
+      const valN = valSet.n;
+      const valCharges = valSet.monthly_charges;
+      const valProbs = getProbs(valSet, modelKey);
+      const valY = valSet.y_true;
+      const valMaxCap = Math.max(1, Math.floor((valN * params.capacityPct) / 100));
+      const valCustomers = new Array(valN);
+      for (let i = 0; i < valN; i++) {
+        const charge = valCharges[i];
+        const vRisk = charge * horizon * margin;
+        const cOffer = charge * discount * offerMonths;
+        const realized =
+          valY[i] === 1
+            ? gamma * (vRisk - cOffer) - contactCost
+            : -alpha * cOffer - contactCost;
+        valCustomers[i] = { p: valProbs[i], realized: realized };
+      }
+      const byValProb = valCustomers.sort(function (a, b) {
+        return b.p - a.p;
+      });
+      let bestValProfit = -Infinity;
+      for (let step = 1; step <= 99; step++) {
+        const t = step / 100;
+        let profit = 0;
+        let count = 0;
+        for (let i = 0; i < byValProb.length; i++) {
+          if (byValProb[i].p >= t && count < valMaxCap) {
+            profit += byValProb[i].realized;
+            count += 1;
+          } else if (byValProb[i].p < t) {
+            break;
+          }
+        }
+        if (profit > bestValProfit) {
+          bestValProfit = profit;
+          bestUniformThreshold = t;
         }
       }
-      if (profit > bestUniformProfit) {
-        bestUniformProfit = profit;
-        bestUniformThreshold = t;
-        bestUniformCount = count;
+    } else if (
+      churnData.models &&
+      churnData.models[modelKey] &&
+      churnData.models[modelKey].policies &&
+      churnData.models[modelKey].policies.optimal_uniform_threshold
+    ) {
+      bestUniformThreshold =
+        churnData.models[modelKey].policies.optimal_uniform_threshold.threshold;
+    }
+
+    let bestUniformProfit = 0;
+    let bestUniformCount = 0;
+    for (let i = 0; i < byProb.length; i++) {
+      if (byProb[i].p >= bestUniformThreshold && bestUniformCount < maxCap) {
+        bestUniformProfit += byProb[i].realized;
+        bestUniformCount += 1;
+      } else if (byProb[i].p < bestUniformThreshold) {
+        break;
       }
     }
 
@@ -257,7 +298,7 @@
 
   function updateWorkbench() {
     if (!state.data) return;
-    const result = evaluatePolicies(state.data.churn.test_set, state.activeModel, state.params);
+    const result = evaluatePolicies(state.data.churn, state.activeModel, state.params);
 
     // Update KPI strip
     const evEl = byId('kpi-ev-profit');
@@ -555,7 +596,7 @@
       {
         key: 'lgbm_calibrated',
         name: 'LightGBM Calibrado',
-        sub: 'Gradient boosting + calibração pós-treino em validação'
+        sub: 'Gradient boosting + calibração sigmoide (CV=5 no treino)'
       }
     ];
 
@@ -670,6 +711,17 @@
       renderShapChart(data.churn.shap_top12);
       renderCalibrationChart(data.churn.calibration_bins);
       renderMetricsTable(data.churn.models);
+
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          if (!state.data) return;
+          updateWorkbench();
+          renderShapChart(state.data.churn.shap_top12);
+          renderCalibrationChart(state.data.churn.calibration_bins);
+        }, 200);
+      });
     } catch (err) {
       byId('tbody-model-metrics').innerHTML =
         '<tr><td colspan="7" class="table-loading">Erro ao carregar dados: ' +

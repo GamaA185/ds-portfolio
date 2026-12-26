@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +20,24 @@ QUALITY_CONTRACT_PATH = CONTRACTS_DIR / "quality_rules.yaml"
 LINEAGE_ARTIFACT_PATH = ARTIFACTS_DIR / "lineage.json"
 QUALITY_REPORT_PATH = ARTIFACTS_DIR / "quality_report.json"
 METRICS_ARTIFACT_PATH = ARTIFACTS_DIR / "lakehouse_metrics.json"
+
+
+def get_project_root() -> Path:
+    """Resolve project root dynamically, honoring LAKEHOUSE_ROOT if set."""
+    env_root = os.environ.get("LAKEHOUSE_ROOT")
+    return Path(env_root) if env_root else PROJECT_ROOT
+
+
+def get_lakehouse_dir() -> Path:
+    return get_project_root() / "data" / "lakehouse"
+
+
+def get_artifacts_dir() -> Path:
+    return get_project_root() / "artifacts"
+
+
+def get_db_path() -> Path:
+    return get_project_root() / "data" / "processed" / "lakehouse.duckdb"
 
 
 @dataclass(frozen=True)

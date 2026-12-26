@@ -13,9 +13,10 @@ import streamlit as st
 
 from macro_nowcast.config import (
     BACKTEST_PARQUET_PATH,
-    DUCKDB_PATH,
     LATEST_FORECAST_JSON_PATH,
     METRICS_JSON_PATH,
+    get_artifacts_dir,
+    get_duckdb_path,
 )
 from macro_nowcast.modeling import MODEL_DISPLAY_NAMES
 
@@ -56,23 +57,28 @@ FORBIDDEN_SQL_PATTERN = re.compile(
 
 @st.cache_data(ttl=300)
 def load_artifacts(
-    metrics_path: Path = METRICS_JSON_PATH,
-    forecast_path: Path = LATEST_FORECAST_JSON_PATH,
-    backtest_path: Path = BACKTEST_PARQUET_PATH,
+    metrics_path: Path | None = None,
+    forecast_path: Path | None = None,
+    backtest_path: Path | None = None,
 ) -> tuple[dict, dict, pd.DataFrame] | None:
-    if not (metrics_path.exists() and forecast_path.exists() and backtest_path.exists()):
+    artifacts_dir = get_artifacts_dir()
+    eff_metrics = metrics_path or (artifacts_dir / METRICS_JSON_PATH.name)
+    eff_forecast = forecast_path or (artifacts_dir / LATEST_FORECAST_JSON_PATH.name)
+    eff_backtest = backtest_path or (artifacts_dir / BACKTEST_PARQUET_PATH.name)
+    if not (eff_metrics.exists() and eff_forecast.exists() and eff_backtest.exists()):
         return None
-    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
-    forecast = json.loads(forecast_path.read_text(encoding="utf-8"))
-    backtest_df = pd.read_parquet(backtest_path)
+    metrics = json.loads(eff_metrics.read_text(encoding="utf-8"))
+    forecast = json.loads(eff_forecast.read_text(encoding="utf-8"))
+    backtest_df = pd.read_parquet(eff_backtest)
     backtest_df["ref_date"] = pd.to_datetime(backtest_df["ref_date"])
     return metrics, forecast, backtest_df
 
 
-def run_readonly_sql(query: str, db_path: Path = DUCKDB_PATH) -> pd.DataFrame:
+def run_readonly_sql(query: str, db_path: Path | None = None) -> pd.DataFrame:
     if FORBIDDEN_SQL_PATTERN.search(query):
         raise ValueError("Apenas consultas de leitura (SELECT / WITH) são permitidas.")
-    con = duckdb.connect(str(db_path), read_only=True)
+    effective_db = db_path or get_duckdb_path()
+    con = duckdb.connect(str(effective_db), read_only=True)
     try:
         return con.execute(query).df()
     finally:
@@ -418,7 +424,7 @@ def render_conformal_tab(metrics: dict, backtest_df: pd.DataFrame) -> None:
     st.plotly_chart(err_fig, use_container_width=True)
 
 
-def render_sql_explorer_tab() -> None:
+def render_sql_explorer_tab(db_path: Path | None = None) -> None:
     st.caption(
         "Consulte diretamente o banco analítico **DuckDB** (`data/processed/macro.duckdb`) "
         "em modo somente leitura. Tabelas disponíveis: `raw_bcb_series`, "
@@ -427,7 +433,7 @@ def render_sql_explorer_tab() -> None:
     preset = st.selectbox("Consultas prontas", options=list(PRESET_QUERIES.keys()))
     query = st.text_area("SQL (somente SELECT / WITH)", value=PRESET_QUERIES[preset], height=140)
     try:
-        res_df = run_readonly_sql(query)
+        res_df = run_readonly_sql(query, db_path=db_path)
         st.dataframe(res_df, use_container_width=True)
         st.caption(f"{len(res_df)} linhas retornadas.")
     except Exception as exc:
@@ -442,8 +448,14 @@ def main() -> None:
         "**intervalos de previsão conformais**."
     )
 
-    loaded = load_artifacts()
-    if loaded is None or not DUCKDB_PATH.exists():
+    artifacts_dir = get_artifacts_dir()
+    db_path = get_duckdb_path()
+    loaded = load_artifacts(
+        metrics_path=artifacts_dir / METRICS_JSON_PATH.name,
+        forecast_path=artifacts_dir / LATEST_FORECAST_JSON_PATH.name,
+        backtest_path=artifacts_dir / BACKTEST_PARQUET_PATH.name,
+    )
+    if loaded is None or not db_path.exists():
         st.warning(
             "Artefatos ou banco DuckDB ainda não gerados. Execute `uv run macro-data` e "
             "`uv run macro-train` antes de abrir o painel."
@@ -451,7 +463,9 @@ def main() -> None:
         return
 
     metrics, forecast, backtest_df = loaded
-    clean_df = run_readonly_sql("SELECT * FROM clean_macro_monthly ORDER BY ref_date")
+    clean_df = run_readonly_sql(
+        "SELECT * FROM clean_macro_monthly ORDER BY ref_date", db_path=db_path
+    )
     clean_df["ref_date"] = pd.to_datetime(clean_df["ref_date"])
 
     tab1, tab2, tab3, tab4 = st.tabs(
@@ -470,7 +484,7 @@ def main() -> None:
     with tab3:
         render_conformal_tab(metrics, backtest_df)
     with tab4:
-        render_sql_explorer_tab()
+        render_sql_explorer_tab(db_path=db_path)
 
 
 if __name__ == "__main__":

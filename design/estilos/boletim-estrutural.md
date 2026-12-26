@@ -48,4 +48,4 @@
 - Nenhuma.
 
 ## Provas visuais
-- `design/provas/boletim-estrutural/` (`360px`, `768px`, `1280px`, `silhuetas.png`)
+- [design/provas/boletim-estrutural/silhuetas.png](../provas/boletim-estrutural/silhuetas.png) (mosaico versionado de silhuetas; capturas individuais `360px`/`768px`/`1280px` geradas localmente sob demanda)

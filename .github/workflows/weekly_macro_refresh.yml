@@ -9,6 +9,10 @@ on:
 jobs:
   refresh-nowcast:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02-brazil-macro-nowcast
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,7 +26,7 @@ jobs:
         run: uv python install 3.11
 
       - name: Install dependencies
-        run: uv sync --python 3.11
+        run: uv sync --python 3.11 --frozen
 
       - name: Fetch BCB SGS Data & Build DuckDB Mart
         run: uv run macro-data
@@ -35,6 +39,6 @@ jobs:
         with:
           name: macro-nowcast-artifacts
           path: |
-            artifacts/metrics.json
-            artifacts/latest_forecast.json
-            artifacts/backtest.parquet
+            02-brazil-macro-nowcast/artifacts/metrics.json
+            02-brazil-macro-nowcast/artifacts/latest_forecast.json
+            02-brazil-macro-nowcast/artifacts/backtest.parquet

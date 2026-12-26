@@ -14,12 +14,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from local_lakehouse.config import (
-    ARTIFACTS_DIR,
-    DB_PATH,
-    LAKEHOUSE_DIR,
-    LINEAGE_ARTIFACT_PATH,
-    METRICS_ARTIFACT_PATH,
-    QUALITY_REPORT_PATH,
+    get_artifacts_dir,
+    get_db_path,
+    get_lakehouse_dir,
 )
 
 st.set_page_config(
@@ -28,9 +25,9 @@ st.set_page_config(
     layout="wide",
 )
 
-ALLOWED_SQL_PREFIX = re.compile(r"^\s*(SELECT|WITH|DESCRIBE|SHOW|PRAGMA)\b", re.IGNORECASE)
+ALLOWED_SQL_PREFIX = re.compile(r"^\s*(SELECT|WITH|DESCRIBE|SHOW)\b", re.IGNORECASE)
 FORBIDDEN_SQL_TOKENS = re.compile(
-    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|COPY|ATTACH|DETACH|EXPORT|IMPORT|CALL)\b",
+    r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|COPY|ATTACH|DETACH|EXPORT|IMPORT|CALL|PRAGMA)\b",
     re.IGNORECASE,
 )
 
@@ -70,13 +67,17 @@ def main() -> None:
         "Contratos de Qualidade YAML • Linhagem DAG"
     )
 
-    gold_dir = LAKEHOUSE_DIR / "gold"
+    lakehouse_dir = get_lakehouse_dir()
+    artifacts_dir = get_artifacts_dir()
+    db_path = get_db_path()
+
+    gold_dir = lakehouse_dir / "gold"
     daily_df = load_parquet(str(gold_dir / "mart_daily_kpis.parquet"))
     hourly_df = load_parquet(str(gold_dir / "mart_hourly_demand.parquet"))
     corridors_df = load_parquet(str(gold_dir / "mart_zone_corridors.parquet"))
-    lineage = load_json(str(LINEAGE_ARTIFACT_PATH))
-    quality = load_json(str(QUALITY_REPORT_PATH))
-    metrics = load_json(str(METRICS_ARTIFACT_PATH))
+    lineage = load_json(str(artifacts_dir / "lineage.json"))
+    quality = load_json(str(artifacts_dir / "quality_report.json"))
+    metrics = load_json(str(artifacts_dir / "lakehouse_metrics.json"))
 
     if daily_df is None or hourly_df is None or corridors_df is None:
         st.warning(
@@ -103,7 +104,7 @@ def main() -> None:
             st.markdown(f"**Contrato de Qualidade:** {status_label}")
             st.caption(f"{quality['passed_checks']}/{quality['total_checks']} regras aprovadas")
         st.divider()
-        st.caption(f"Artefatos em `{ARTIFACTS_DIR.name}/` • Gold em `data/lakehouse/gold/`")
+        st.caption(f"Artefatos em `{artifacts_dir.name}/` • Gold em `data/lakehouse/gold/`")
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [
@@ -408,11 +409,11 @@ def main() -> None:
         )
 
         if st.button("Executar SQL", type="primary"):
-            if not DB_PATH.exists():
-                st.error(f"Banco DuckDB não encontrado em `{DB_PATH}`.")
+            if not db_path.exists():
+                st.error(f"Banco DuckDB não encontrado em `{db_path}`.")
             else:
                 try:
-                    res_df = run_readonly_sql(DB_PATH, sql_query)
+                    res_df = run_readonly_sql(db_path, sql_query)
                     st.dataframe(res_df, use_container_width=True, hide_index=True)
                 except Exception as exc:  # noqa: BLE001
                     st.error(f"Erro na consulta SQL: {exc}")

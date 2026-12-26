@@ -18,4 +18,4 @@
 | **Assinatura** | Lombada azul-da-Prússia estendida até o rodapé |
 
 ## Provas visuais
-- `design/provas/comparacao/out/comparacao_opcao-a_1280.png`
+- Comparação local de exploração (`opcao-a` a `1280px`; capturas brutas ignoradas no repositório público — estrutura adaptada em `boletim-estrutural`)

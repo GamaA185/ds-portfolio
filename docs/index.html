@@ -39,7 +39,7 @@
         <div class="page-meta-items">
           <span>GitHub <strong>GamaA185</strong></span>
           <span aria-hidden="true">&middot;</span>
-          <span><strong>63/63</strong> testes CI</span>
+          <span><strong id="meta-ci-tests">66/66</strong> testes CI</span>
           <span aria-hidden="true">&middot;</span>
           <span><strong>2.964.624</strong> registros</span>
           <span aria-hidden="true">&middot;</span>
@@ -197,7 +197,7 @@
 
         <div class="note-rail home-foot-note">
           <p>
-            <strong>Padrão do monorepositório:</strong> layout <code>src/</code>, ambientes travados via <code>uv.lock</code>, contratos YAML declarativos e 63/63 testes em CI (<code>pytest</code>, <code>AppTest</code> e <code>FastAPI TestClient</code>).
+            <strong>Padrão do monorepositório:</strong> layout <code>src/</code>, ambientes travados via <code>uv.lock</code>, contratos YAML declarativos e <span id="foot-ci-tests">66/66</span> testes em CI (<code>pytest</code>, <code>AppTest</code> e <code>FastAPI TestClient</code>).
           </p>
           <div class="home-foot-links">
             <a
@@ -352,10 +352,10 @@
         const fmt = window.PortfolioKit.fmt;
 
         setText('evidence-subtitle', 'Retenção Orientada a Lucro \u00B7 IBM Telco (1.409 clientes held-out)');
-        setText('evidence-chart-title', 'Principais determinantes de churn (|SHAP| médio)');
+        setText('evidence-chart-title', 'Principais determinantes de churn (|SHAP| médio — LightGBM)');
         setText(
           'evidence-chart-sub',
-          'Importância média absoluta no conjunto de teste calibrado que orienta a política individual E[\u03A0] > 0.'
+          'Importância média absoluta (TreeSHAP no LightGBM) no conjunto de teste held-out; a política E[\u03A0] > 0 usa probabilidades calibradas.'
         );
         setText('evidence-audit-title', 'Retenção Orientada a Lucro');
         setText(
@@ -437,6 +437,27 @@
 
         const dates = series.map((r) => r.ref_date + '-01');
         const traces = [
+          {
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Banda conformal 80% — Sup.',
+            x: dates,
+            y: series.map((r) => r.upper80_seasonal_lag12),
+            line: { color: 'rgba(185, 28, 28, 0.30)', width: 1, dash: 'dot' },
+            showlegend: false,
+            hovertemplate: '<b>%{x|%m/%Y}</b><br>Superior 80%: %{y:.2f}%<extra></extra>',
+          },
+          {
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Banda conformal 80%',
+            x: dates,
+            y: series.map((r) => r.lower80_seasonal_lag12),
+            fill: 'tonexty',
+            fillcolor: 'rgba(185, 28, 28, 0.12)',
+            line: { color: 'rgba(185, 28, 28, 0.30)', width: 1, dash: 'dot' },
+            hovertemplate: '<b>%{x|%m/%Y}</b><br>Inferior 80%: %{y:.2f}%<extra></extra>',
+          },
           {
             type: 'scatter',
             mode: 'lines+markers',
@@ -642,6 +663,11 @@
 
         try {
           portfolioData = await window.PortfolioKit.loadData('./data/portfolio_data.json');
+          if (portfolioData.meta && portfolioData.meta.tests_passed && portfolioData.meta.tests_total) {
+            const label = portfolioData.meta.tests_passed + '/' + portfolioData.meta.tests_total;
+            setText('meta-ci-tests', label);
+            setText('foot-ci-tests', label);
+          }
           selectProject(selectedProject);
         } catch (err) {
           setText('evidence-summary', 'Erro ao carregar portfolio_data.json: ' + (err && err.message ? err.message : String(err)));

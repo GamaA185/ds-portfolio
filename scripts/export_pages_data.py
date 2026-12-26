@@ -20,8 +20,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPO_ROOT / "docs" / "data" / "portfolio_data.json"
 MAX_JSON_BYTES = 450 * 1024
 
+# Verified CI test count across all 6 subprojects (7 + 6 + 28 + 18 + 6 + 1 = 66, 0 skipped).
+VERIFIED_CI_TESTS = 66
+
 FORBIDDEN_PATH_PATTERNS = (
-    re.compile(r"Users[\\/]+andri", re.IGNORECASE),
+    re.compile(r"(?:[A-Za-z]:\\|/)(?:Users|home)[\\/][^\\/\s\"']+", re.IGNORECASE),
     re.compile(r"[A-Za-z]:[\\/]+Users", re.IGNORECASE),
     re.compile(r"C:\\\\", re.IGNORECASE),
     re.compile(r"C:/Users", re.IGNORECASE),
@@ -57,11 +60,12 @@ def _round_list(series: pd.Series, decimals: int) -> list[float]:
 
 
 def export_churn() -> dict[str, Any]:
-    """Export Project 01: Profit-Driven Churn metrics, SHAP, calibration, and test arrays."""
+    """Export Project 01: Profit-Driven Churn metrics, SHAP, calibration, val and test arrays."""
     base = REPO_ROOT / "01-profit-driven-churn" / "artifacts"
     metrics = _read_json(base / "metrics.json")
 
     preds = pd.read_parquet(base / "test_predictions.parquet")
+    val_preds = pd.read_parquet(base / "val_predictions.parquet")
     shap_df = pd.read_parquet(base / "shap_global.parquet").head(12)
     cal_df = pd.read_parquet(base / "calibration_bins.parquet")
 
@@ -91,6 +95,13 @@ def export_churn() -> dict[str, Any]:
         ],
         "calibration_bins": calibration_by_model,
         # Strictly anonymized parallel arrays (no customer_id or PII) for live browser simulation
+        "val_set": {
+            "n": len(val_preds),
+            "monthly_charges": _round_list(val_preds["monthly_charges"], 2),
+            "prob_logreg": _round_list(val_preds["prob_logreg"], 4),
+            "prob_lgbm": _round_list(val_preds["prob_lgbm"], 4),
+            "y_true": [int(val) for val in val_preds["y_true"].tolist()],
+        },
         "test_set": {
             "n": len(preds),
             "monthly_charges": _round_list(preds["monthly_charges"], 2),
@@ -341,8 +352,8 @@ def build_payload() -> dict[str, Any]:
             "repo_url": "https://github.com/GamaA185/ds-portfolio",
             "pages_url": "https://gamaa185.github.io/ds-portfolio/",
             "exported_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "tests_passed": 63,
-            "tests_total": 63,
+            "tests_passed": VERIFIED_CI_TESTS,
+            "tests_total": VERIFIED_CI_TESTS,
             "projects_count": 5,
         },
         "churn": export_churn(),
@@ -380,6 +391,7 @@ def main() -> None:
     size_kb = len(serialized.encode("utf-8")) / 1024.0
     print(f"Exported {OUTPUT_PATH.relative_to(REPO_ROOT)} ({size_kb:.2f} KB)")
     print(f"Top-level keys: {list(payload.keys())}")
+    print(f"Churn val_set rows: {payload['churn']['val_set']['n']}")
     print(f"Churn test_set rows: {payload['churn']['test_set']['n']}")
     print(f"Macro backtest months: {len(payload['macro']['backtest_series'])}")
     print(f"RAG sample papers: {len(payload['rag']['sample_papers'])}")

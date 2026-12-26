@@ -63,12 +63,12 @@
 
           <div class="sheet-box">
             <h3>Parâmetros e fidelidade</h3>
-            <p class="sheet-sub">Validação extrativa determinística com testes de alucinação injetada.</p>
+            <p class="sheet-sub">Validação extrativa determinística; alucinações injetadas em testes unitários derrubam faithfulness para 0,50.</p>
             <ul class="kv-list" id="rag-kv">
               <li><span>BM25 (k₁ / b)</span><strong>1,5 / 0,75</strong></li>
               <li><span>Fusão RRF / Rerank pool</span><strong>k = 60 / 20</strong></li>
               <li><span>Limiar de abstenção</span><strong>0,50</strong></li>
-              <li><span>Faithfulness (injetadas)</span><strong>1,0000</strong></li>
+              <li><span>Faithfulness (golden extrativo)</span><strong>1,0000</strong></li>
               <li><span>Cites gold (Rerank)</span><strong>1,0000</strong></li>
             </ul>
           </div>
@@ -164,28 +164,36 @@
 
           <span class="code-caption">Request JSON</span>
           <pre><code>{
-  "question": "How does Nested-MoE handle diverse memory budgets?",
+  "query": "How does Nested-MoE handle diverse memory budgets?",
   "strategy": "hybrid_rrf_rerank",
-  "top_k": 5,
-  "abstain_threshold": 0.50
+  "top_k": 5
 }</code></pre>
 
           <span class="code-caption">Response JSON (200 OK)</span>
           <pre><code>{
+  "query": "How does Nested-MoE handle diverse memory budgets?",
+  "strategy": "hybrid_rrf_rerank",
+  "embedder": "lsa-tfidf-svd128",
   "answer": "Nested-MoE learns a model family across memory budgets from a single pretrained MoE checkpoint [2612.37744#c1].",
   "abstained": false,
-  "strategy": "hybrid_rrf_rerank",
-  "citations": [
+  "relevance": 0.9142,
+  "citations": ["2612.37744#c1"],
+  "faithfulness": {
+    "faithfulness_score": 1.0,
+    "citation_precision": 1.0,
+    "citation_coverage": 1.0
+  },
+  "hits": [
     {
+      "rank": 1,
       "chunk_id": "2612.37744#c1",
       "arxiv_id": "2612.37744",
+      "title": "Nested-MoE: Elastic Mixture-of-Experts for Diverse Memory Budgets",
+      "text": "Nested-MoE learns a model family across memory budgets from a single pretrained MoE checkpoint.",
       "score": 0.9142
     }
   ],
-  "latency_ms": {
-    "retrieval": 43.16,
-    "e2e": 44.89
-  }
+  "retrieval_latency_ms": 43.16
 }</code></pre>
         </aside>
       </div>

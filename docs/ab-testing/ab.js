@@ -77,7 +77,7 @@
     bar.className = 'srm-bar';
     let level = 'ok';
     if (pSrm < 0.001) level = 'danger';
-    else if (pSrm < 0.05) level = 'warn';
+    else if (pSrm < 0.01) level = 'warn';
     const texts = {
       ok: ['Íntegro', 'Divisão compatível com o sorteio 50/50.'],
       warn: ['Alerta', 'Divisão suspeita. Investigue o sorteio antes de confiar no lift.'],
